@@ -27,59 +27,77 @@
   gap: 16px;
 }
 .profileCard {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 28px 20px 24px;
+  padding: 30px 20px 24px;
   text-align: center;
+  border: 1px solid #ece2c8;
   border-radius: 16px;
-  background: linear-gradient(160deg, #1f1a15 0%, var(--dark) 100%);
-  color: var(--white);
-  box-shadow: 0 12px 30px rgba(18, 15, 13, 0.18);
+  background: linear-gradient(180deg, #fbf5e6 0%, var(--white) 70%);
+}
+/* Thin gold line along the top edge */
+.profileCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 .avatar {
   width: 72px;
   height: 72px;
   display: grid;
   place-items: center;
+  border: 1px solid rgba(203, 166, 0, 0.45);
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
-  color: var(--dark);
+  background: var(--white);
+  color: var(--gold-dark);
   font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  box-shadow: 0 0 0 4px rgba(203, 166, 0, 0.18);
+  box-shadow: 0 0 0 5px rgba(203, 166, 0, 0.1), 0 6px 18px rgba(18, 15, 13, 0.06);
 }
 .profileText {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
   max-width: 100%;
 }
 .profileText strong {
   font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: capitalize;
+  color: var(--dark);
 }
 .profileText span {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--mid-gray);
 }
 .profileText small {
-  margin-top: 6px;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(203, 166, 0, 0.12);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-light);
+  color: #7a6400;
 }
 
 .nav {
@@ -374,6 +392,9 @@
     flex-direction: row;
     text-align: start;
     padding: 18px;
+  }
+  .profileText {
+    align-items: flex-start;
   }
   .avatar {
     width: 56px;
