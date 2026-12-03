@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import a from '@/components/admin/admin.module.css';
 import { formatMoney, toNum } from '@/lib/money';
+import { Icon, type IconName } from '@/components/admin/icons';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,31 @@ const revenueWhere = {
 function chip(status: string) {
   const cls = ['DELIVERED', 'PAID', 'CONFIRMED'].includes(status) ? a.chipGreen : ['CANCELLED', 'FAILED', 'REFUNDED'].includes(status) ? a.chipRed : ['SHIPPED', 'PROCESSING'].includes(status) ? a.chipBlue : a.chipGold;
   return <span className={`${a.chip} ${cls}`}>{status}</span>;
+}
+
+function Stat({ icon, label, value, sub }: { icon: IconName; label: string; value: React.ReactNode; sub: React.ReactNode }) {
+  return (
+    <div className={a.stat}>
+      <div className={a.statIcon}>
+        <Icon name={icon} size={20} />
+      </div>
+      <div className={a.statLabel}>{label}</div>
+      <div className={a.statValue}>{value}</div>
+      <div className={a.muted}>{sub}</div>
+    </div>
+  );
+}
+
+function Empty({ icon, title, text }: { icon: IconName; title: string; text: string }) {
+  return (
+    <div className={a.emptyState}>
+      <span className={a.emptyIcon}>
+        <Icon name={icon} size={22} />
+      </span>
+      <strong>{title}</strong>
+      <span>{text}</span>
+    </div>
+  );
 }
 
 export default async function AdminDashboard() {
@@ -67,35 +93,36 @@ export default async function AdminDashboard() {
       <div className={a.topbar}>
         <div>
           <h1 className={a.h1}>Dashboard</h1>
-          <p className={a.desc}>All amounts in KWD. Revenue counts paid orders and confirmed Cash-on-Delivery orders.</p>
+          <p className={a.desc}>
+            {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · All amounts in KWD
+          </p>
         </div>
+        <Link href="/admin/products/new" className={a.btnGold}>
+          + Add product
+        </Link>
       </div>
 
       <div className={a.grid4}>
-        <div className={a.stat}>
-          <div className={a.statLabel}>Total sales</div>
-          <div className={a.statValue}>{kd(toNum(allTime._sum.totalKWD))}</div>
-          <div className={a.muted}>{allTime._count} orders</div>
-        </div>
-        <div className={a.stat}>
-          <div className={a.statLabel}>Orders today</div>
-          <div className={a.statValue}>{today._count}</div>
-          <div className={a.muted}>{kd(toNum(today._sum.totalKWD))}</div>
-        </div>
-        <div className={a.stat}>
-          <div className={a.statLabel}>Last 30 days</div>
-          <div className={a.statValue}>{kd(revenue30)}</div>
-          <div className={a.muted}>{last30.length} orders</div>
-        </div>
-        <div className={a.stat}>
-          <div className={a.statLabel}>To fulfil</div>
-          <div className={a.statValue}>{pendingCount}</div>
-          <div className={a.muted}>{customers} registered customers · {newEnquiries} new enquiries</div>
-        </div>
+        <Stat icon="trend" label="Total sales" value={kd(toNum(allTime._sum.totalKWD))} sub={`${allTime._count} orders all time`} />
+        <Stat icon="clock" label="Orders today" value={today._count} sub={kd(toNum(today._sum.totalKWD))} />
+        <Stat icon="calendar" label="Last 30 days" value={kd(revenue30)} sub={`${last30.length} orders`} />
+        <Stat icon="box" label="To fulfil" value={pendingCount} sub={`${customers} customers · ${newEnquiries} new enquiries`} />
       </div>
 
       <div className={a.panel}>
-        <div className={a.panelTitle}>Revenue — last 30 days</div>
+        <div className={a.panelTitle}>
+          Revenue — last 30 days <span className={a.muted}>Paid + confirmed cash-on-delivery</span>
+        </div>
+        <div className={a.chartWrap}>
+        {revenue30 === 0 && (
+          <div className={a.chartEmpty}>
+            <span className={a.emptyIcon}>
+              <Icon name="chart" size={22} />
+            </span>
+            <strong>No sales yet</strong>
+            <span>Your daily revenue will appear here once orders come in.</span>
+          </div>
+        )}
         <svg viewBox={`0 0 ${W} ${H + 24}`} className={a.chart} role="img" aria-label="Daily revenue bar chart">
           {[0.25, 0.5, 0.75, 1].map((f) => (
             <line key={f} x1={0} x2={W} y1={H - H * f} y2={H - H * f} stroke="var(--light-gray)" strokeDasharray="3 4" />
@@ -115,10 +142,13 @@ export default async function AdminDashboard() {
               </g>
             );
           })}
-          <text x={4} y={12} fontSize="10" fill="var(--mid-gray)">
-            {kd(max)}
-          </text>
+          {revenue30 > 0 && (
+            <text x={4} y={12} fontSize="10" fill="var(--mid-gray)">
+              {kd(max)}
+            </text>
+          )}
         </svg>
+        </div>
       </div>
 
       <div className={a.cols2}>
@@ -127,7 +157,7 @@ export default async function AdminDashboard() {
             Recent orders <Link href="/admin/orders" className={a.link}>View all →</Link>
           </div>
           {recent.length === 0 ? (
-            <p className={a.empty}>No orders yet.</p>
+            <Empty icon="orders" title="No orders yet" text="New orders will show up here as soon as customers buy." />
           ) : (
             <div className={a.tableWrap} style={{ border: 'none' }}>
               <table className={a.table}>
@@ -168,7 +198,7 @@ export default async function AdminDashboard() {
             Low stock <Link href="/admin/products?status=low-stock" className={a.link}>Manage →</Link>
           </div>
           {lowStock.length === 0 ? (
-            <p className={a.empty}>All variants have more than 5 in stock.</p>
+            <Empty icon="check" title="Stock looks good" text="Every product has more than 5 in stock." />
           ) : (
             <table className={a.table}>
               <tbody>
@@ -196,7 +226,7 @@ export default async function AdminDashboard() {
           Latest WhatsApp enquiries <Link href="/admin/enquiries" className={a.link}>View all →</Link>
         </div>
         {enquiries.length === 0 ? (
-          <p className={a.empty}>No enquiries yet.</p>
+          <Empty icon="chat" title="No enquiries yet" text="When customers ask about a product on WhatsApp, it appears here." />
         ) : (
           <table className={a.table}>
             <tbody>

@@ -4,51 +4,53 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import a from './admin.module.css';
+import { Icon, type IconName } from './icons';
 
 type ToastFn = (message: string, kind?: 'success' | 'error') => void;
 const ToastContext = createContext<ToastFn>(() => {});
 export const useAdminToast = () => useContext(ToastContext);
 
-const NAV: { group: string; links: { href: string; label: string; badge?: 'messages' | 'reviews' | 'enquiries' }[] }[] = [
-  { group: 'OVERVIEW', links: [{ href: '/admin', label: 'Dashboard' }] },
+type NavLink = { href: string; label: string; icon: IconName; badge?: 'messages' | 'reviews' | 'enquiries' };
+const NAV: { group: string; links: NavLink[] }[] = [
+  { group: 'Overview', links: [{ href: '/admin', label: 'Dashboard', icon: 'dashboard' }] },
   {
-    group: 'SALES',
+    group: 'Sales',
     links: [
-      { href: '/admin/orders', label: 'Orders' },
-      { href: '/admin/enquiries', label: 'WhatsApp enquiries', badge: 'enquiries' },
-      { href: '/admin/customers', label: 'Customers' },
-      { href: '/admin/resources/coupons', label: 'Coupons' },
+      { href: '/admin/orders', label: 'Orders', icon: 'orders' },
+      { href: '/admin/enquiries', label: 'WhatsApp enquiries', icon: 'chat', badge: 'enquiries' },
+      { href: '/admin/customers', label: 'Customers', icon: 'users' },
+      { href: '/admin/resources/coupons', label: 'Coupons', icon: 'tag' },
     ],
   },
   {
-    group: 'CATALOG',
+    group: 'Catalog',
     links: [
-      { href: '/admin/products', label: 'Products' },
-      { href: '/admin/resources/collections', label: 'Collections' },
-      { href: '/admin/reviews', label: 'Reviews', badge: 'reviews' },
+      { href: '/admin/products', label: 'Products', icon: 'box' },
+      { href: '/admin/resources/collections', label: 'Collections', icon: 'layers' },
+      { href: '/admin/reviews', label: 'Reviews', icon: 'star', badge: 'reviews' },
     ],
   },
   {
-    group: 'STORE SETTINGS',
+    group: 'Store settings',
     links: [
-      { href: '/admin/resources/shipping', label: 'Shipping rates' },
-      { href: '/admin/resources/currencies', label: 'Currency rates' },
-      { href: '/admin/settings', label: 'WhatsApp & payments' },
+      { href: '/admin/resources/shipping', label: 'Shipping rates', icon: 'truck' },
+      { href: '/admin/resources/currencies', label: 'Currency rates', icon: 'currency' },
+      { href: '/admin/settings', label: 'WhatsApp & payments', icon: 'sliders' },
     ],
   },
   {
-    group: 'CONTENT',
+    group: 'Content',
     links: [
-      { href: '/admin/resources/hero-slides', label: 'Hero slides' },
-      { href: '/admin/resources/pages', label: 'Content pages' },
-      { href: '/admin/resources/locations', label: 'Store locations' },
+      { href: '/admin/resources/hero-slides', label: 'Hero slides', icon: 'image' },
+      { href: '/admin/resources/pages', label: 'Content pages', icon: 'file' },
+      { href: '/admin/resources/locations', label: 'Store locations', icon: 'pin' },
     ],
   },
   {
-    group: 'ENGAGEMENT',
+    group: 'Engagement',
     links: [
-      { href: '/admin/messages', label: 'Messages', badge: 'messages' },
-      { href: '/admin/subscribers', label: 'Newsletter' },
+      { href: '/admin/messages', label: 'Messages', icon: 'mail', badge: 'messages' },
+      { href: '/admin/subscribers', label: 'Newsletter', icon: 'send' },
     ],
   },
 ];
@@ -66,44 +68,67 @@ export default function AdminShell({ children, user, counts }: { children: React
   }, []);
 
   const isActive = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
+  const current = NAV.flatMap((g) => g.links).find((l) => isActive(l.href));
+  const displayName = user.name || user.email || 'Admin';
 
   return (
     <ToastContext.Provider value={toast}>
       <div className={a.shell}>
+        {open && <div className={`${a.backdrop} ${a.noPrint}`} onClick={() => setOpen(false)} aria-hidden="true" />}
         <aside className={`${a.sidebar} ${open ? a.sidebarOpen : ''}`}>
-          <Link href="/admin" className={a.brand}>
-            RAZI
-            <small>ADMIN PANEL</small>
+          <Link href="/admin" className={a.brand} onClick={() => setOpen(false)}>
+            <span className={a.brandMark}>R</span>
+            <span>
+              RAZI
+              <small>Admin panel</small>
+            </span>
           </Link>
-          <nav>
+          <nav className={a.nav}>
             {NAV.map((g) => (
               <div key={g.group}>
                 <div className={a.navGroup}>{g.group}</div>
                 {g.links.map((l) => (
                   <Link key={l.href} href={l.href} className={`${a.navLink} ${isActive(l.href) ? a.navActive : ''}`} onClick={() => setOpen(false)}>
-                    {l.label}
+                    <Icon name={l.icon} size={17} className={a.navIcon} />
+                    <span className={a.navLabel}>{l.label}</span>
                     {l.badge && counts[l.badge] > 0 && <span className={a.badge}>{counts[l.badge]}</span>}
                   </Link>
                 ))}
               </div>
             ))}
-            <div className={a.navGroup}>ACCOUNT</div>
-            <a href="/" className={a.navLink} target="_blank" rel="noopener">
-              View store ↗
-            </a>
-            <button className={a.navLink} style={{ width: '100%' }} onClick={() => signOut({ redirectTo: '/' })}>
-              Sign out
-            </button>
-            <p className={a.muted} style={{ padding: '16px 10px', color: 'rgba(255,255,255,.4)' }}>
-              {user.name || user.email}
-            </p>
           </nav>
+          <div className={a.userCard}>
+            <span className={a.avatar}>{displayName.charAt(0).toUpperCase()}</span>
+            <span className={a.userInfo}>
+              <strong>{user.name || 'Admin'}</strong>
+              <small>{user.email}</small>
+            </span>
+            <button className={a.iconBtn} onClick={() => signOut({ redirectTo: '/' })} title="Sign out" aria-label="Sign out">
+              <Icon name="logout" size={17} />
+            </button>
+          </div>
         </aside>
+
         <div className={a.main}>
-          <button className={`${a.btnGhost} ${a.menuToggle} ${a.noPrint}`} onClick={() => setOpen(!open)} style={{ marginBottom: 16 }}>
-            ☰ Menu
-          </button>
-          {children}
+          <header className={`${a.header} ${a.noPrint}`}>
+            <button className={`${a.iconBtn} ${a.menuToggle}`} onClick={() => setOpen(!open)} aria-label="Open menu">
+              <Icon name="menu" size={20} />
+            </button>
+            <div className={a.crumb}>
+              <span>Admin</span>
+              {current && current.href !== '/admin' && (
+                <>
+                  <span className={a.crumbSep}>/</span>
+                  <strong>{current.label}</strong>
+                </>
+              )}
+            </div>
+            <a href="/" className={a.headerLink} target="_blank" rel="noopener">
+              <Icon name="external" size={15} />
+              <span>View store</span>
+            </a>
+          </header>
+          <div className={a.content}>{children}</div>
         </div>
       </div>
       <div className={a.toastStack} role="status" aria-live="polite">
