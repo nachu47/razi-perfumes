@@ -302,7 +302,7 @@ function Reviews({ product, signedIn }: { product: ProductDetailDTO; signedIn: b
 
       {signedIn && mine ? (
         <div className={styles.reviewPromptWrap}>
-          <ReviewPrompt items={[mine]} title={mine.review ? t('review.title') : t('review.leave')} />
+          <ReviewPrompt items={[mine]} title={mine.review ? t('review.yours') : t('review.leave')} />
         </div>
       ) : signedIn ? (
         mine === null && <p className={styles.muted}>{t('product.buyersOnly')}</p>

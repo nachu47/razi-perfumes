@@ -73,7 +73,6 @@ function ReviewRow({ item, onSaved }: { item: ReviewablePurchase; onSaved: (r: N
                 {'★'.repeat(item.review.rating)}
                 <span>{'★'.repeat(5 - item.review.rating)}</span>
               </span>
-              <span className={item.review.isApproved ? styles.chipGreen : styles.chipGold}>{item.review.isApproved ? t('review.published') : t('review.awaiting')}</span>
               <button type="button" className={styles.linkBtn} onClick={() => setEditing(true)}>
                 {t('review.edit')}
               </button>
