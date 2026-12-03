@@ -72,7 +72,12 @@
       "MALE": "MALE",
       "FEMALE": "FEMALE",
       "UNISEX": "UNISEX"
-    }
+    },
+    "newBadge": "New",
+    "chooseSize": "Choose size",
+    "saleOff": "-{pct}%",
+    "ratingLabel": "Rated {rating} out of 5 from {count} reviews",
+    "viewAll": "View all"
   },
   "toast": {
     "addedToCart": "Added to basket",

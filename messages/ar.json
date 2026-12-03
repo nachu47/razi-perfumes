@@ -72,7 +72,12 @@
       "MALE": "رجالي",
       "FEMALE": "نسائي",
       "UNISEX": "للجنسين"
-    }
+    },
+    "newBadge": "جديد",
+    "chooseSize": "اختر الحجم",
+    "saleOff": "-{pct}%",
+    "ratingLabel": "التقييم {rating} من 5 من {count} تقييمات",
+    "viewAll": "عرض الكل"
   },
   "toast": {
     "addedToCart": "تمت الإضافة إلى السلة",

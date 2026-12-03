@@ -1,12 +1,14 @@
 'use client';
 import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import styles from './ProductCarousel.module.css';
 import ProductCard from './ProductCard';
 import type { ProductCardDTO } from '@/lib/catalog';
 
-export default function ProductCarousel({ title, products }: { title: string; products: ProductCardDTO[] }) {
+export default function ProductCarousel({ title, products, viewAllHref }: { title: string; products: ProductCardDTO[]; viewAllHref?: string }) {
   const t = useTranslations('home');
+  const tc = useTranslations('common');
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // scrollBy is physical (negative = visually left) in both LTR and RTL, so the arrows need no mirroring
@@ -19,6 +21,7 @@ export default function ProductCarousel({ title, products }: { title: string; pr
   return (
     <section className={styles.carouselSection}>
       <div className={styles.header}>
+        <div className={styles.headLeft}>
         <h2 className={styles.title}>{title}</h2>
         <div className={styles.controls}>
           <button className={styles.scrollBtn} onClick={() => scroll('left')} aria-label={t('scrollLeft')}>
@@ -34,6 +37,12 @@ export default function ProductCarousel({ title, products }: { title: string; pr
             </svg>
           </button>
         </div>
+        </div>
+        {viewAllHref && (
+          <Link href={viewAllHref} className={styles.viewAll}>
+            {tc('viewAll')}
+          </Link>
+        )}
       </div>
 
       <div className={styles.track} ref={scrollRef}>

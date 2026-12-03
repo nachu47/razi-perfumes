@@ -50,7 +50,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       <HeroSlider slides={slides} />
 
-      <ProductCarousel title={t('recommended')} products={recommended.items} />
+      <ProductCarousel title={t('recommended')} products={recommended.items} viewAllHref="/shop" />
 
       <CategorySection collections={collections} highlights={highlights} />
 
@@ -71,7 +71,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <ProductCarousel title={t('luxuryLine')} products={luxury.items} />
+      <ProductCarousel title={t('luxuryLine')} products={luxury.items} viewAllHref="/shop" />
     </>
   );
 }

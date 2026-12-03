@@ -31,6 +31,11 @@ export interface ProductCardDTO {
   priceFromKWD: number;
   collection: { slug: string; nameEn: string; nameAr: string } | null;
   variants: VariantDTO[];
+  /** Average approved rating (0 when none) and number of approved reviews. */
+  rating: number;
+  reviewCount: number;
+  /** Added in the last 30 days, after the store's initial catalogue. */
+  isNew: boolean;
 }
 
 export interface ReviewDTO {
@@ -72,12 +77,22 @@ export interface CollectionDTO {
 
 const cardInclude = {
   variants: { orderBy: { sortOrder: 'asc' } },
+  reviews: { where: { isApproved: true }, select: { rating: true } },
   collection: { select: { slug: true, nameEn: true, nameAr: true } },
 } satisfies Prisma.ProductInclude;
 
 type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
 
-function toCard(p: CardRow): ProductCardDTO {
+const NEW_DAYS = 30;
+
+/** The day the first products were added: anything created later (and recently) is "New". */
+async function catalogueStart(): Promise<Date> {
+  const agg = await prisma.product.aggregate({ _min: { createdAt: true } });
+  return new Date((agg._min.createdAt ?? new Date(0)).getTime() + 86400_000);
+}
+
+function toCard(p: CardRow, launch?: Date): ProductCardDTO {
+  const ratings = p.reviews.map((r) => r.rating);
   return {
     id: p.id,
     slug: p.slug,
@@ -98,6 +113,9 @@ function toCard(p: CardRow): ProductCardDTO {
       compareAtPriceKWD: v.compareAtPriceKWD === null ? null : toNum(v.compareAtPriceKWD),
       stock: v.stock,
     })),
+    rating: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : 0,
+    reviewCount: ratings.length,
+    isNew: Boolean(launch && p.createdAt > launch && p.createdAt.getTime() > Date.now() - NEW_DAYS * 86400_000),
   };
 }
 
@@ -173,7 +191,7 @@ export const listProducts = unstable_cache(
     const pageSize = Math.min(Math.max(f.pageSize ?? 12, 1), 48);
     const page = Math.max(f.page ?? 1, 1);
     const where = buildWhere(f);
-    const [rows, total] = await Promise.all([
+    const [rows, total, launch] = await Promise.all([
       prisma.product.findMany({
         where,
         include: cardInclude,
@@ -182,8 +200,9 @@ export const listProducts = unstable_cache(
         take: pageSize,
       }),
       prisma.product.count({ where }),
+      catalogueStart(),
     ]);
-    return { items: rows.map(toCard), total, page, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
+    return { items: rows.map((r) => toCard(r, launch)), total, page, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
   },
   ['listProducts'],
   CACHE,
