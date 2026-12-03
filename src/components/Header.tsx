@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import styles from './Header.module.css';
-import logo from '../assets/logo.png';
-import TransparentLogo from './TransparentLogo';
+import Image from 'next/image';
+// Pre-made transparent white logo: no white box flashing before client-side processing
+import logoWhite from '../assets/logo-white.png';
 import { useStore } from './providers/StoreProvider';
 
 export default function Header() {
@@ -40,7 +41,7 @@ export default function Header() {
         {/* Center: Logo */}
         <div className={styles.center}>
           <Link href="/" className={styles.logo} aria-label="Razi Perfumes Home">
-            <TransparentLogo src={logo} invertToWhite={true} alt="Razi Perfumes" className={styles.logoImg} />
+            <Image src={logoWhite} alt="Razi Perfumes" className={styles.logoImg} priority />
           </Link>
         </div>
 

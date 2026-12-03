@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import styles from './CountryModal.module.css';
-import logo from '../assets/logo.png';
-import TransparentLogo from './TransparentLogo';
+import Image from 'next/image';
+import logoBlack from '../assets/logo-black.png';
 import Dropdown from './Dropdown';
 import { useStore } from './providers/StoreProvider';
 import { useSwitchLocale } from './Footer';
@@ -36,7 +36,7 @@ export default function CountryModal() {
     <div className={styles.backdrop} onClick={(e) => e.target === e.currentTarget && setCountryModalOpen(false)}>
       <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="country-modal-title">
         <div className={styles.logoContainer}>
-          <TransparentLogo src={logo} invertToWhite={false} alt="Razi Perfumes" className={styles.logoImg} />
+          <Image src={logoBlack} alt="Razi Perfumes" className={styles.logoImg} priority />
         </div>
 
         <h3 className={styles.title} id="country-modal-title">

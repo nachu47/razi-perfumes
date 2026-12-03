@@ -51,9 +51,20 @@ export default function FilterBar({
 
   const get = (k: string) => params.get(k) ?? 'all';
   const active = ['gender', 'size', 'note', 'min', 'max', 'collection', 'sort', 'featured'].some((k) => params.has(k));
+  const activeCount = ['gender', 'size', 'note', 'collection', 'sort', 'featured'].filter((k) => params.has(k)).length + (params.has('min') || params.has('max') ? 1 : 0);
+  // Phones: filters fold away behind one button so products are visible right away
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className={styles.filterBar} style={{ opacity: pending ? 0.6 : 1, transition: 'opacity .2s' }}>
+    <>
+    <button type="button" className={styles.filterToggle} onClick={() => setOpen(!open)} aria-expanded={open}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <path d="M4 6h16M7 12h10M10 18h4" />
+      </svg>
+      {open ? t('hide') : t('toggle')}
+      {activeCount > 0 && <span className={styles.filterCount}>{activeCount}</span>}
+    </button>
+    <div className={`${styles.filterBar} ${open ? styles.filterBarOpen : ''}`} style={{ opacity: pending ? 0.6 : 1, transition: 'opacity .2s' }}>
       {showCollection && collections && (
         <div className={styles.filterGroup}>
           <label className={styles.filterLabel} htmlFor="f-collection">
@@ -179,5 +190,6 @@ export default function FilterBar({
         </button>
       )}
     </div>
+    </>
   );
 }

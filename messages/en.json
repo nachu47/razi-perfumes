@@ -150,7 +150,9 @@
     },
     "size50": "50ML",
     "size100": "100ML",
-    "sizeSignature": "SIGNATURE"
+    "sizeSignature": "SIGNATURE",
+    "toggle": "Filter & sort",
+    "hide": "Hide filters"
   },
   "product": {
     "smellNature": "SMELL NATURE",

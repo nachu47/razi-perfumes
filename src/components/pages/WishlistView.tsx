@@ -62,17 +62,8 @@ export default function WishlistView() {
       ) : (
         <div className={gridStyles.grid}>
           {items.map((p) => (
-            <div key={p.id}>
-              <ProductCard product={p} styles={gridStyles} />
-              <button
-                className={`${s.btnOutline} ${s.block}`}
-                style={{ marginTop: 12, padding: '12px', letterSpacing: '0.2em', fontSize: 10 }}
-                onClick={() => moveToCart(p)}
-                disabled={!defaultVariant(p) || defaultVariant(p)!.stock <= 0}
-              >
-                {defaultVariant(p)?.stock ? t('wishlist.moveToCart') : t('common.outOfStock')}
-              </button>
-            </div>
+            // One button per card: "Move to basket" adds it and removes it from the wishlist
+            <ProductCard key={p.id} product={p} styles={gridStyles} primaryAction={{ label: t('wishlist.moveToCart'), onClick: () => moveToCart(p) }} />
           ))}
         </div>
       )}

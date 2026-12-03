@@ -32,7 +32,8 @@
 }
 
 .footerLogo {
-  height: 60px;
+  width: auto;
+  height: 96px;
   object-fit: contain;
 }
 
@@ -219,6 +220,9 @@
   }
   .mobileBrand .logoWrap {
     align-items: center;
+  }
+  .footerLogo {
+    height: 78px;
   }
   
   .accordionSection {

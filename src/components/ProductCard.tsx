@@ -26,7 +26,18 @@ export function defaultVariant(p: ProductCardDTO) {
   return p.variants.find((v) => v.stock > 0) ?? p.variants[0] ?? null;
 }
 
-export default function ProductCard({ product: p, styles, priority = false }: { product: ProductCardDTO; styles: Styles; priority?: boolean }) {
+export default function ProductCard({
+  product: p,
+  styles,
+  priority = false,
+  primaryAction,
+}: {
+  product: ProductCardDTO;
+  styles: Styles;
+  priority?: boolean;
+  /** Replaces the card's Add to cart (e.g. wishlist "Move to basket"). */
+  primaryAction?: { label: string; onClick: () => void };
+}) {
   const t = useTranslations('common');
   const { locale, addToCart, buyNow, isWishlisted, toggleWishlist, price } = useStore();
   const router = useRouter();
@@ -114,8 +125,8 @@ export default function ProductCard({ product: p, styles, priority = false }: { 
           <span className={salePct > 0 ? c.priceSale : c.price}>{priceRange(p)}</span>
           {saleVariant && p.variants.length === 1 && <span className={c.compare}>{price(saleVariant.compareAtPriceKWD!)}</span>}
         </div>
-        <button className={c.addBtn} onClick={onAdd} disabled={soldOut}>
-          {soldOut ? t('outOfStock') : p.variants.length > 1 ? t('chooseSize') : t('addToCart')}
+        <button className={c.addBtn} onClick={primaryAction && p.variants.length <= 1 ? primaryAction.onClick : onAdd} disabled={soldOut}>
+          {soldOut ? t('outOfStock') : p.variants.length > 1 ? t('chooseSize') : (primaryAction?.label ?? t('addToCart'))}
         </button>
       </div>
     </div>

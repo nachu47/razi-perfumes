@@ -150,7 +150,9 @@
     },
     "size50": "50 مل",
     "size100": "100 مل",
-    "sizeSignature": "عطور التوقيع"
+    "sizeSignature": "عطور التوقيع",
+    "toggle": "التصفية والترتيب",
+    "hide": "إخفاء التصفية"
   },
   "product": {
     "smellNature": "طبيعة الرائحة",

@@ -1,15 +1,62 @@
 'use client';
-import { useState, useTransition, type FormEvent } from 'react';
+import { useEffect, useState, useTransition, type FormEvent } from 'react';
+import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import styles from './Footer.module.css';
-import logo from '../assets/logo.png';
-import TransparentLogo from './TransparentLogo';
+import goldLogo from '../assets/logo-gold.png';
 import Dropdown from './Dropdown';
 import { useStore } from './providers/StoreProvider';
 import { COUNTRIES, type CountryCode } from '@/lib/countries';
 import { api } from '@/lib/client-api';
+import { pick } from '@/lib/site';
+
+type FooterLink = { href: string; key?: string; label?: string };
+
+// Simple outline brand marks (24×24, currentColor)
+const SOCIALS = [
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/raziperfumes/',
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Facebook',
+    href: 'https://www.facebook.com/raziperfumes/',
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'TikTok',
+    href: 'https://www.tiktok.com/@raziperfumes',
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+        <path d="M14 3c.4 2.9 2.3 4.7 5 5" />
+      </svg>
+    ),
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/company/razi-perfumes',
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M8 10.5V17M8 7.2v.1M12 17v-6.5M12 13.2c0-1.6 1-2.7 2.4-2.7S16.5 11.6 16.5 13v4" />
+      </svg>
+    ),
+  },
+];
 
 const aboutLinks = [
   { href: '/about', key: 'aboutUs' },
@@ -18,12 +65,13 @@ const aboutLinks = [
   { href: '/contact', key: 'contact' },
 ] as const;
 
-const collectionLinks = [
+// Shown until the live list loads (and if it fails)
+const fallbackCollections: FooterLink[] = [
   { href: '/collection/signature', key: 'signature' },
   { href: '/shop?featured=1', key: 'luxury' },
   { href: '/collection/perfume-oil', key: 'perfumeOil' },
   { href: '/collection/gift-sets', key: 'sets' },
-] as const;
+];
 
 const policyLinks = [
   { href: '/terms', key: 'terms' },
@@ -100,26 +148,37 @@ export default function Footer() {
 
   const toggleSection = (name: string) => setActiveSection(activeSection === name ? null : name);
 
+  // Collections come from the admin, so new ones appear in the footer automatically
+  const [collectionLinks, setCollectionLinks] = useState<FooterLink[]>(fallbackCollections);
+  useEffect(() => {
+    api<{ slug: string; nameEn: string; nameAr: string }[]>('/api/collections')
+      .then((list) => {
+        if (list.length) setCollectionLinks([{ href: '/shop?featured=1', key: 'luxury' }, ...list.map((c) => ({ href: `/collection/${c.slug}`, label: pick(locale, c.nameEn, c.nameAr) }))]);
+      })
+      .catch(() => {});
+  }, [locale]);
+
   const socials = (
     <div className={styles.socials}>
-      <a href="https://www.instagram.com/raziperfumes/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">IG</a>
-      <a href="https://www.facebook.com/raziperfumes/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">FB</a>
-      <a href="https://www.tiktok.com/@raziperfumes" target="_blank" rel="noopener noreferrer" aria-label="TikTok">TT</a>
-      <a href="https://www.linkedin.com/company/razi-perfumes" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">LI</a>
+      {SOCIALS.map((s) => (
+        <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}>
+          {s.icon}
+        </a>
+      ))}
     </div>
   );
 
-  const list = (links: readonly { href: string; key: string }[]) => (
+  const list = (links: readonly FooterLink[]) => (
     <ul className={styles.linkList}>
       {links.map((l) => (
         <li key={l.href}>
-          <Link href={l.href}>{t(l.key)}</Link>
+          <Link href={l.href}>{l.label ?? t(l.key!)}</Link>
         </li>
       ))}
     </ul>
   );
 
-  const accordion = (id: string, title: string, links: readonly { href: string; key: string }[]) => (
+  const accordion = (id: string, title: string, links: readonly FooterLink[]) => (
     <div className={styles.accordionSection}>
       <button className={styles.accordionHeader} onClick={() => toggleSection(id)} aria-expanded={activeSection === id}>
         <span>{title}</span>
@@ -136,7 +195,7 @@ export default function Footer() {
         <div className={styles.desktopLayout}>
           <div className={styles.column}>
             <div className={styles.logoWrap}>
-              <TransparentLogo src={logo} invertToWhite={true} alt="Razi Perfumes" className={styles.footerLogo} />
+              <Image src={goldLogo} alt="Razi Perfumes" className={styles.footerLogo} />
             </div>
             <p className={styles.newsletterText}>{t('tagline')}</p>
             {socials}
@@ -161,7 +220,7 @@ export default function Footer() {
         <div className={styles.mobileLayout}>
           <div className={styles.mobileBrand}>
             <div className={styles.logoWrap}>
-              <TransparentLogo src={logo} invertToWhite={true} alt="Razi Perfumes" className={styles.footerLogo} />
+              <Image src={goldLogo} alt="Razi Perfumes" className={styles.footerLogo} />
             </div>
             {socials}
           </div>

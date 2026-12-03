@@ -80,7 +80,8 @@
 }
 
 .logoImg {
-  height: 72px; /* Increased for desktop legibility */
+  width: auto;
+  height: 42px; /* trimmed transparent logo; same visual size as the old padded 72px image */
   object-fit: contain;
   transition: transform var(--transition);
 }
@@ -157,7 +158,7 @@
     transform: translateX(-50%);
   }
   .logoImg {
-    height: 56px; /* Increased for mobile legibility */
+    height: 33px;
   }
   .shopLabel {
     display: none;
