@@ -165,7 +165,10 @@
     "basedOn": "{count, plural, one {Based on # review} other {Based on # reviews}}",
     "compareAt": "Was {price}",
     "enquire": "ENQUIRE ON WHATSAPP",
-    "enquireHint": "Chat with us about this fragrance"
+    "enquireHint": "Chat with us about this fragrance",
+    "verifiedPurchase": "Verified purchase",
+    "buyersOnly": "Reviews are written by customers who bought and received this fragrance.",
+    "signInBought": "Bought this? Sign in to leave a review"
   },
   "cart": {
     "title": "YOUR BASKET",
@@ -404,5 +407,22 @@
     "title": "PAGE NOT FOUND",
     "text": "The page you are looking for has drifted away like a fading scent.",
     "cta": "RETURN HOME"
+  },
+  "review": {
+    "title": "Rate your purchase",
+    "subtitle": "How did you like it? Your review helps other customers choose.",
+    "dashboardTitle": "Review your purchases",
+    "dashboardHint": "Tell us what you think of the fragrances you received.",
+    "placeholder": "What did you think of the scent, how long it lasts, the packaging…?",
+    "submit": "Submit review",
+    "update": "Update review",
+    "thanks": "Thank you! Your review will appear on the store once it is approved.",
+    "published": "Published",
+    "awaiting": "Awaiting approval",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "yourRating": "Your rating",
+    "leave": "Leave a review",
+    "allDone": "You have reviewed all your purchases — thank you!"
   }
 }

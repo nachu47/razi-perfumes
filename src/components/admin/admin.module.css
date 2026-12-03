@@ -1213,3 +1213,123 @@
 .chipButton svg {
   opacity: 0.7;
 }
+
+/* ---------- Best-sellers ranked bars ---------- */
+.rankList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rankRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 40px minmax(120px, 220px) minmax(0, 1fr) 110px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  transition: background 0.15s ease;
+}
+.rankRowHover {
+  background: #fbf9f5;
+}
+.rankNum {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mid-gray);
+  text-align: center;
+}
+.rankImg {
+  width: 40px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--cream);
+}
+.rankName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+}
+.rankName:hover {
+  color: var(--gold-dark);
+}
+.rankTrack {
+  height: 14px;
+  border-radius: 4px;
+  background: #f4f0e9;
+}
+.rankBar {
+  height: 100%;
+  border-radius: 4px;
+  background: #9e8100; /* gold-dark: 3:1+ against the white card */
+  transition: width 0.4s ease;
+}
+.rankValue {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+  text-align: end;
+  white-space: nowrap;
+}
+.rankTip {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% - 4px);
+  inset-inline-start: 310px; /* under the bar, clear of the value column */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--dark);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+.rankTip strong {
+  color: #fff;
+  font-size: 13px;
+}
+.rangeTabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f1ede7;
+}
+@media (max-width: 700px) {
+  .rankRow {
+    grid-template-columns: 18px 34px minmax(0, 1fr) auto;
+    grid-template-areas: 'n i name v' 'n i bar bar';
+    row-gap: 6px;
+  }
+  .rankNum {
+    grid-area: n;
+  }
+  .rankImg {
+    grid-area: i;
+    width: 34px;
+    height: 40px;
+  }
+  .rankName {
+    grid-area: name;
+  }
+  .rankTrack {
+    grid-area: bar;
+  }
+  .rankValue {
+    grid-area: v;
+  }
+  .rankTip {
+    inset-inline-start: 60px;
+  }
+}

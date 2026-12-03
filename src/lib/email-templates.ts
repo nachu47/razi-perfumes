@@ -41,6 +41,8 @@ export interface OrderEmailData {
   phone: string;
   shippingAddress: Record<string, unknown>;
   items: { name: string; sizeLabel: string; quantity: number; unitPrice: number }[];
+  /** Customer has an account (reviews need one). */
+  hasAccount?: boolean;
 }
 
 function orderTable(o: OrderEmailData): string {
@@ -114,9 +116,16 @@ export function orderStatusEmail(o: OrderEmailData, note?: string | null) {
   const ar = o.locale === 'ar';
   const s = statusText[o.orderStatus] ?? { en: o.orderStatus, ar: o.orderStatus };
   const url = absoluteUrl(`/order/success?order=${o.orderNumber}&token=${o.accessToken}`, o.locale);
+  // Delivered: invite the customer to review what they received (verified purchase).
+  const review =
+    o.orderStatus === 'DELIVERED' && o.hasAccount
+      ? ar
+        ? `<p style="margin-top:24px">نتمنى أن تكون قد استمتعت بعطرك! شاركنا رأيك — يساعد تقييمك العملاء الآخرين.</p>${button(absoluteUrl(`/account/orders/${o.orderNumber}#review`, o.locale), 'اكتب تقييماً ★')}`
+        : `<p style="margin-top:24px">We hope you love your fragrance! Tell us what you think — your review helps other customers choose.</p>${button(absoluteUrl(`/account/orders/${o.orderNumber}#review`, o.locale), '★ LEAVE A REVIEW')}`
+      : '';
   const body = ar
-    ? `<h2 style="font-family:Cinzel,Georgia,serif;font-weight:500">تحديث الطلب</h2><p>طلبك <strong>${o.orderNumber}</strong> ${s.ar}.</p>${note ? `<p>${esc(note)}</p>` : ''}${button(url, 'تتبع الطلب')}`
-    : `<h2 style="font-family:Cinzel,Georgia,serif;font-weight:500">Order update</h2><p>Your order <strong>${o.orderNumber}</strong> ${s.en}.</p>${note ? `<p>${esc(note)}</p>` : ''}${button(url, 'TRACK ORDER')}`;
+    ? `<h2 style="font-family:Cinzel,Georgia,serif;font-weight:500">تحديث الطلب</h2><p>طلبك <strong>${o.orderNumber}</strong> ${s.ar}.</p>${note ? `<p>${esc(note)}</p>` : ''}${button(url, 'تتبع الطلب')}${review}`
+    : `<h2 style="font-family:Cinzel,Georgia,serif;font-weight:500">Order update</h2><p>Your order <strong>${o.orderNumber}</strong> ${s.en}.</p>${note ? `<p>${esc(note)}</p>` : ''}${button(url, 'TRACK ORDER')}${review}`;
   return { subject: ar ? `تحديث الطلب ${o.orderNumber}` : `Your order ${o.orderNumber} ${s.en}`, html: layout(body, o.locale) };
 }
 

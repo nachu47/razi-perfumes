@@ -5,6 +5,7 @@ import a from '@/components/admin/admin.module.css';
 import { formatMoney, toNum } from '@/lib/money';
 import { Icon } from '@/components/admin/icons';
 import { EmptyState, Stat } from '@/components/admin/blocks';
+import TopProductsChart, { type TopProduct } from '@/components/admin/TopProductsChart';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,48 @@ function chip(status: string) {
   return <span className={`${a.chip} ${cls}`}>{status}</span>;
 }
 
-export default async function AdminDashboard() {
+const RANGES = [
+  { key: '7', label: '7 days', days: 7 },
+  { key: '30', label: '30 days', days: 30 },
+  { key: '90', label: '90 days', days: 90 },
+  { key: 'all', label: 'All time', days: 0 },
+] as const;
+
+/** Units and KWD revenue per product from counted (paid / confirmed COD) orders. */
+async function bestSellers(since: Date | null): Promise<TopProduct[]> {
+  const orders = await prisma.order.findMany({
+    where: { ...revenueWhere, ...(since ? { createdAt: { gte: since } } : {}) },
+    select: {
+      exchangeRate: true,
+      items: { select: { productId: true, name: true, image: true, quantity: true, unitPrice: true, product: { select: { nameEn: true, images: true } } } },
+    },
+  });
+  const map = new Map<string, TopProduct & { orderSet: Set<number> }>();
+  orders.forEach((o, oi) => {
+    const rate = toNum(o.exchangeRate) || 1;
+    for (const i of o.items) {
+      if (!i.productId) continue;
+      const row = map.get(i.productId) ?? {
+        productId: i.productId,
+        name: i.product?.nameEn ?? i.name,
+        image: i.product?.images[0] ?? i.image,
+        units: 0,
+        revenueKWD: 0,
+        orders: 0,
+        orderSet: new Set<number>(),
+      };
+      row.units += i.quantity;
+      row.revenueKWD += (toNum(i.unitPrice) * i.quantity) / rate;
+      row.orderSet.add(oi);
+      map.set(i.productId, row);
+    }
+  });
+  return [...map.values()].map(({ orderSet, ...r }) => ({ ...r, orders: orderSet.size, revenueKWD: Math.round(r.revenueKWD * 1000) / 1000 }));
+}
+
+export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ top?: string }> }) {
+  const { top } = await searchParams;
+  const range = RANGES.find((r) => r.key === top) ?? RANGES[1];
   const now = new Date();
   // Day buckets use UTC dates so the chart is stable regardless of server timezone
   const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -59,6 +101,8 @@ export default async function AdminDashboard() {
   }
   const max = Math.max(1, ...days.map((d) => d.total));
   const revenue30 = days.reduce((s, d) => s + d.total, 0);
+
+  const sellers = await bestSellers(range.days ? new Date(startOfToday.getTime() - (range.days - 1) * 86400_000) : null);
 
   const W = 900;
   const H = 200;
@@ -125,6 +169,26 @@ export default async function AdminDashboard() {
           )}
         </svg>
         </div>
+      </div>
+
+      <div className={a.panel} id="best-sellers">
+        <div className={a.panelTitle}>
+          <span>
+            Best-selling products <span className={a.muted}>· {range.label === 'All time' ? 'all time' : `last ${range.label}`}</span>
+          </span>
+          <nav className={a.rangeTabs} aria-label="Time range">
+            {RANGES.map((r) => (
+              <Link key={r.key} href={`/admin?top=${r.key}#best-sellers`} scroll={false} className={`${a.tab} ${r.key === range.key ? a.tabActive : ''}`} aria-current={r.key === range.key ? 'page' : undefined}>
+                {r.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        {sellers.length === 0 ? (
+          <EmptyState icon="chart" title="No sales in this period" text="Products appear here, ranked, as soon as paid or confirmed orders come in." />
+        ) : (
+          <TopProductsChart rows={sellers} />
+        )}
       </div>
 
       <div className={a.cols2}>

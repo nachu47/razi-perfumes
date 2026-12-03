@@ -38,6 +38,8 @@ export interface ReviewDTO {
   rating: number;
   comment: string;
   author: string;
+  /** Reviewer has a delivered order containing this product. */
+  verified: boolean;
   createdAt: string;
 }
 
@@ -197,7 +199,15 @@ export const getProductBySlug = unstable_cache(
           where: { isApproved: true },
           orderBy: { createdAt: 'desc' },
           take: 50,
-          include: { user: { select: { name: true } } },
+          include: {
+            user: {
+              select: {
+                name: true,
+                // Verified purchase: the reviewer has a delivered order containing this product
+                orders: { where: { orderStatus: 'DELIVERED', items: { some: { product: { slug } } } }, select: { id: true }, take: 1 },
+              },
+            },
+          },
         },
       },
     });
@@ -226,6 +236,7 @@ export const getProductBySlug = unstable_cache(
         rating: r.rating,
         comment: r.comment,
         author: r.user.name?.split(' ')[0] || 'Customer',
+        verified: r.user.orders.length > 0,
         createdAt: r.createdAt.toISOString(),
       })),
       updatedAt: p.updatedAt.toISOString(),

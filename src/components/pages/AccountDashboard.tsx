@@ -12,6 +12,8 @@ import { formatMoney } from '@/lib/money';
 import { getCountry, type CountryCode } from '@/lib/countries';
 import { AddressFields, errorsFromDetails } from './CheckoutView';
 import type { OrderDTO } from '@/lib/order-dto';
+import type { ReviewablePurchase } from '@/lib/reviews';
+import ReviewPrompt from '../ReviewPrompt';
 
 type Tab = 'dashboard' | 'orders' | 'addresses' | 'profile' | 'password';
 interface Profile {
@@ -374,6 +376,10 @@ export default function AccountDashboard() {
 
   const { wishlist } = useStore();
   const [addressCount, setAddressCount] = useState<number | null>(null);
+  const [toReview, setToReview] = useState<ReviewablePurchase[]>([]);
+  useEffect(() => {
+    api<ReviewablePurchase[]>('/api/account/reviews').then(setToReview).catch(() => {});
+  }, []);
   useEffect(() => {
     api<unknown[]>('/api/account/addresses').then((l) => setAddressCount(l.length)).catch(() => setAddressCount(0));
   }, [tab]);
@@ -464,6 +470,9 @@ export default function AccountDashboard() {
                   <span>{t('account.statAddresses')}</span>
                 </button>
               </div>
+              {toReview.some((r) => !r.review) && (
+                <ReviewPrompt items={toReview} onlyPending limit={3} title={t('review.dashboardTitle')} subtitle={t('review.dashboardHint')} />
+              )}
               <Panel
                 title={t('account.recentOrders')}
                 action={

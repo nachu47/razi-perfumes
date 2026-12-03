@@ -94,6 +94,11 @@ export function ImageUploader({ onUploaded, folder = 'products', multiple = true
     setBusy(true);
     const urls: string[] = [];
     for (const file of Array.from(files)) {
+      // The live server rejects uploads over ~4.5 MB before they reach our code.
+      if (file.size > 4.4 * 1024 * 1024) {
+        toast(`${file.name} is too large (max 4 MB) — please compress it first`, 'error');
+        continue;
+      }
       const fd = new FormData();
       fd.append('file', file);
       fd.append('folder', folder);

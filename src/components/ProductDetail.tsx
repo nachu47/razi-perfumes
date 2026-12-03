@@ -8,6 +8,8 @@ import { useStore } from './providers/StoreProvider';
 import { api } from '@/lib/client-api';
 import { pick } from '@/lib/site';
 import type { ProductDetailDTO } from '@/lib/catalog';
+import type { ReviewablePurchase } from '@/lib/reviews';
+import ReviewPrompt from './ReviewPrompt';
 
 function Stars({ value }: { value: number }) {
   const full = Math.round(value);
@@ -264,28 +266,17 @@ export default function ProductDetail({ product, whatsappEnabled = false }: { pr
   );
 }
 
-function Reviews({ product, signedIn, onDone }: { product: ProductDetailDTO; signedIn: boolean; onDone: () => void }) {
+function Reviews({ product, signedIn }: { product: ProductDetailDTO; signedIn: boolean; onDone?: () => void }) {
   const t = useTranslations();
-  const { toast, locale } = useStore();
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      await api(`/api/products/${product.slug}/reviews`, { body: { rating, comment } });
-      setSent(true);
-      setComment('');
-      onDone();
-    } catch (err) {
-      toast(err instanceof Error ? err.message : t('common.genericError'), 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { locale } = useStore();
+  // Only customers who received this product can review it (checked again on the server).
+  const [mine, setMine] = useState<ReviewablePurchase | null | undefined>(undefined);
+  useEffect(() => {
+    if (!signedIn) return;
+    api<ReviewablePurchase[]>('/api/account/reviews')
+      .then((list) => setMine(list.find((p) => p.productId === product.id) ?? null))
+      .catch(() => setMine(null));
+  }, [signedIn, product.id]);
 
   return (
     <section className={styles.reviewsSection} id="reviews">
@@ -303,36 +294,22 @@ function Reviews({ product, signedIn, onDone }: { product: ProductDetailDTO; sig
               <p className={styles.reviewAuthor}>
                 {r.author} · {new Date(r.createdAt).toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB')}
               </p>
+              {r.verified && <span className={styles.verified}>✓ {t('product.verifiedPurchase')}</span>}
             </article>
           ))}
         </div>
       )}
 
-      {signedIn ? (
-        sent ? (
-          <p className={styles.muted}>{t('toast.reviewSubmitted')}</p>
-        ) : (
-          <form onSubmit={submit} className={styles.reviewForm}>
-            <span className={styles.specTitle} style={{ textAlign: 'center' }}>
-              {t('product.writeReview')}
-            </span>
-            <div className={styles.starPicker} role="radiogroup" aria-label={t('product.yourRating')}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button type="button" key={n} className={n <= rating ? 'on' : ''} onClick={() => setRating(n)} role="radio" aria-checked={n === rating} aria-label={`${n}`}>
-                  ★
-                </button>
-              ))}
-            </div>
-            <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('product.yourReview')} required minLength={3} maxLength={2000} />
-            <button type="submit" className={styles.addToCartBtn} disabled={busy}>
-              {t('product.submitReview')}
-            </button>
-          </form>
-        )
+      {signedIn && mine ? (
+        <div className={styles.reviewPromptWrap}>
+          <ReviewPrompt items={[mine]} title={mine.review ? t('review.title') : t('review.leave')} />
+        </div>
+      ) : signedIn ? (
+        mine === null && <p className={styles.muted}>{t('product.buyersOnly')}</p>
       ) : (
         <p className={styles.muted}>
           <Link href={`/account/login?callbackUrl=/product/${product.slug}`} style={{ textDecoration: 'underline' }}>
-            {t('product.signInToReview')}
+            {t('product.signInBought')}
           </Link>
         </p>
       )}

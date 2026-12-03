@@ -7,6 +7,8 @@ import OrderDetails from '@/components/OrderDetails';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { serializeOrder } from '@/lib/order-dto';
+import { reviewablePurchases } from '@/lib/reviews';
+import ReviewPrompt from '@/components/ReviewPrompt';
 
 export const metadata: Metadata = { title: 'Order details', robots: { index: false } };
 
@@ -21,6 +23,8 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ l
   });
   if (!order) notFound();
   const t = await getTranslations();
+  // Once delivered, ask the customer to rate what they received.
+  const toReview = order.orderStatus === 'DELIVERED' ? await reviewablePurchases(session!.user.id, { orderNumber }) : [];
   return (
     <div className={s.container}>
       <nav className={s.breadcrumbs}>
@@ -35,6 +39,11 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ l
           {t('order.number')} {order.orderNumber}
         </h1>
       </header>
+      {toReview.length > 0 && (
+        <div style={{ marginBottom: 40 }}>
+          <ReviewPrompt id="review" items={toReview} />
+        </div>
+      )}
       <OrderDetails order={serializeOrder(order)} />
     </div>
   );

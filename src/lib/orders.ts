@@ -175,6 +175,7 @@ export function toEmailData(o: OrderWithItems): OrderEmailData {
   return {
     orderNumber: o.orderNumber,
     accessToken: o.accessToken,
+    hasAccount: Boolean(o.userId),
     locale: o.locale,
     currency: o.currency,
     subtotal: toNum(o.subtotal),
