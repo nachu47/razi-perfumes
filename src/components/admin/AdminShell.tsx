@@ -1,6 +1,8 @@
 'use client';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import logo from '@/assets/logo-gold.png';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import a from './admin.module.css';
@@ -77,11 +79,8 @@ export default function AdminShell({ children, user, counts }: { children: React
         {open && <div className={`${a.backdrop} ${a.noPrint}`} onClick={() => setOpen(false)} aria-hidden="true" />}
         <aside className={`${a.sidebar} ${open ? a.sidebarOpen : ''}`}>
           <Link href="/admin" className={a.brand} onClick={() => setOpen(false)}>
-            <span className={a.brandMark}>R</span>
-            <span>
-              RAZI
-              <small>Admin panel</small>
-            </span>
+            <Image src={logo} alt="Razi Perfumes" className={a.brandLogo} priority />
+            <small>Admin panel</small>
           </Link>
           <nav className={a.nav}>
             {NAV.map((g) => (
