@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import s from '@/styles/page.module.css';
+import ac from './Account.module.css';
 import { useStore } from '../providers/StoreProvider';
 import { api } from '@/lib/client-api';
 import { formatMoney } from '@/lib/money';
@@ -39,6 +40,41 @@ interface Address {
   isDefault?: boolean;
 }
 
+const ICONS = {
+  home: 'M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  bag: 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0',
+  pin: 'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0zM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  heart: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
+  logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  chevron: 'm9 18 6-6-6-6',
+} as const;
+
+function Svg({ d, size = 18 }: { d: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={ac.icon}>
+      <path d={d} />
+    </svg>
+  );
+}
+
+function Panel({ title, hint, children, action }: { title: string; hint?: string; children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <section className={ac.panel}>
+      <div className={ac.panelHead}>
+        <div>
+          <h2 className={ac.panelTitle}>{title}</h2>
+          {hint && <p className={ac.muted}>{hint}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 function chip(status: string) {
   if (['DELIVERED', 'PAID', 'CONFIRMED', 'SHIPPED'].includes(status)) return s.chipGreen;
   if (['CANCELLED', 'FAILED', 'REFUNDED'].includes(status)) return s.chipRed;
@@ -50,8 +86,11 @@ function OrdersTable({ orders }: { orders: OrderDTO[] }) {
   const locale = useLocale();
   if (!orders.length) {
     return (
-      <div className={s.center}>
-        <p className={s.empty}>{t('account.noOrders')}</p>
+      <div className={ac.empty}>
+        <span className={ac.emptyIcon}>
+          <Svg d={ICONS.bag} size={22} />
+        </span>
+        <p>{t('account.noOrders')}</p>
         <Link href="/shop" className={s.btn}>
           {t('common.continueShopping')}
         </Link>
@@ -59,41 +98,38 @@ function OrdersTable({ orders }: { orders: OrderDTO[] }) {
     );
   }
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <table className={s.table}>
-        <thead>
-          <tr>
-            <th>{t('order.number')}</th>
-            <th>{t('order.date')}</th>
-            <th>{t('order.status')}</th>
-            <th>{t('order.payment')}</th>
-            <th>{t('common.total')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {orders.map((o) => (
-            <tr key={o.id}>
-              <td>
-                <strong>{o.orderNumber}</strong>
-              </td>
-              <td>{new Date(o.createdAt).toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB')}</td>
-              <td>
-                <span className={`${s.chip} ${chip(o.orderStatus)}`}>{t(`order.statuses.${o.orderStatus}`)}</span>
-              </td>
-              <td>
-                <span className={`${s.chip} ${chip(o.paymentStatus)}`}>{t(`order.paymentStatuses.${o.paymentStatus}`)}</span>
-              </td>
-              <td>{formatMoney(o.total, o.currency, locale)}</td>
-              <td>
-                <Link href={`/account/orders/${o.orderNumber}`} className={s.linkBtn}>
-                  {t('account.viewDetails')}
-                </Link>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className={ac.orderList}>
+      {orders.map((o) => {
+        const count = o.items.reduce((n, i) => n + i.quantity, 0);
+        return (
+          <Link key={o.id} href={`/account/orders/${o.orderNumber}`} className={ac.orderCard}>
+            <div className={ac.orderThumbs}>
+              {o.items.slice(0, 3).map((i) =>
+                i.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={i.id} src={i.image} alt="" />
+                ) : (
+                  <span key={i.id} />
+                ),
+              )}
+            </div>
+            <div className={ac.orderMain}>
+              <strong>{o.orderNumber}</strong>
+              <span className={ac.muted}>
+                {new Date(o.createdAt).toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {t('account.items', { count })}
+              </span>
+            </div>
+            <div className={ac.orderChips}>
+              <span className={`${s.chip} ${chip(o.orderStatus)}`}>{t(`order.statuses.${o.orderStatus}`)}</span>
+              <span className={`${s.chip} ${chip(o.paymentStatus)}`}>{t(`order.paymentStatuses.${o.paymentStatus}`)}</span>
+            </div>
+            <div className={ac.orderTotal}>{formatMoney(o.total, o.currency, locale)}</div>
+            <span className={ac.orderArrow} aria-hidden="true">
+              <Svg d={ICONS.chevron} size={16} />
+            </span>
+          </Link>
+        );
+      })}
     </div>
   );
 }
@@ -336,12 +372,23 @@ export default function AccountDashboard() {
     window.location.assign(locale === 'ar' ? '/ar' : '/');
   };
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'dashboard', label: t('account.dashboard') },
-    { id: 'orders', label: t('account.orders') },
-    { id: 'addresses', label: t('account.addresses') },
-    { id: 'profile', label: t('account.profile') },
-    { id: 'password', label: t('account.password') },
+  const { wishlist } = useStore();
+  const [addressCount, setAddressCount] = useState<number | null>(null);
+  useEffect(() => {
+    api<unknown[]>('/api/account/addresses').then((l) => setAddressCount(l.length)).catch(() => setAddressCount(0));
+  }, [tab]);
+
+  const name = profile?.name || user?.name || '';
+  const email = profile?.email || user?.email || '';
+  const initials = (name || email).replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
+  const dateLocale = locale === 'ar' ? 'ar-KW' : 'en-GB';
+
+  const tabs: { id: Tab; label: string; icon: string }[] = [
+    { id: 'dashboard', label: t('account.dashboard'), icon: ICONS.home },
+    { id: 'orders', label: t('account.orders'), icon: ICONS.bag },
+    { id: 'addresses', label: t('account.addresses'), icon: ICONS.pin },
+    { id: 'profile', label: t('account.profile'), icon: ICONS.user },
+    { id: 'password', label: t('account.password'), icon: ICONS.lock },
   ];
 
   return (
@@ -351,55 +398,108 @@ export default function AccountDashboard() {
         <span className={s.separator}>/</span>
         <span className={s.current}>{t('account.title')}</span>
       </nav>
-      <header className={s.pageHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
-        <div>
-          <h1 className={s.title}>{t('account.title')}</h1>
-          <p className={s.muted}>{t('account.hello', { name: profile?.name || user?.name || user?.email || '' })}</p>
-        </div>
-        <div className={s.actionsRow}>
-          {user?.role === 'ADMIN' && (
-            <a href="/admin" className={s.btnGold}>
-              {t('account.admin')}
-            </a>
-          )}
-          <button className={s.btnOutline} onClick={logout}>
-            {t('auth.signOut')}
-          </button>
-        </div>
-      </header>
 
       {verified === '1' && <div className={s.alertSuccess} style={{ marginBottom: 24 }}>{t('account.verified')}</div>}
       {verified === '0' && <div className={s.alertError} style={{ marginBottom: 24 }}>{t('account.verifyFailed')}</div>}
       {profile && !profile.emailVerified && !verified && <div className={s.alert} style={{ marginBottom: 24 }}>{t('account.unverified')}</div>}
 
-      <div className={s.tabs} role="tablist">
-        {tabs.map((x) => (
-          <button key={x.id} role="tab" aria-selected={tab === x.id} className={`${s.tab} ${tab === x.id ? s.tabActive : ''}`} onClick={() => setTab(x.id)}>
-            {x.label}
-          </button>
-        ))}
-        <Link href="/wishlist" className={s.tab}>
-          {t('account.wishlist')}
-        </Link>
-      </div>
+      <div className={ac.layout}>
+        <aside className={ac.side}>
+          <div className={ac.profileCard}>
+            <span className={ac.avatar}>{initials}</span>
+            <div className={ac.profileText}>
+              <strong>{name || t('account.title')}</strong>
+              <span>{email}</span>
+              {profile && (
+                <small>{t('account.memberSince', { date: new Date(profile.createdAt).toLocaleDateString(dateLocale, { year: 'numeric', month: 'long' }) })}</small>
+              )}
+            </div>
+          </div>
+          <nav className={ac.nav} role="tablist" aria-label={t('account.menu')}>
+            {tabs.map((x) => (
+              <button key={x.id} role="tab" aria-selected={tab === x.id} className={`${ac.navItem} ${tab === x.id ? ac.navActive : ''}`} onClick={() => setTab(x.id)}>
+                <Svg d={x.icon} />
+                <span>{x.label}</span>
+              </button>
+            ))}
+            <Link href="/wishlist" className={ac.navItem}>
+              <Svg d={ICONS.heart} />
+              <span>{t('account.wishlist')}</span>
+              {wishlist.length > 0 && <em className={ac.navCount}>{wishlist.length}</em>}
+            </Link>
+            {user?.role === 'ADMIN' && (
+              <a href="/admin" className={`${ac.navItem} ${ac.navGold}`}>
+                <Svg d={ICONS.shield} />
+                <span>{t('account.admin')}</span>
+              </a>
+            )}
+            <button className={`${ac.navItem} ${ac.navLogout}`} onClick={logout}>
+              <Svg d={ICONS.logout} />
+              <span>{t('auth.signOut')}</span>
+            </button>
+          </nav>
+        </aside>
 
-      {tab === 'dashboard' && (
-        <div className={s.form} style={{ gap: 32 }}>
-          {profile && (
-            <p className={s.muted}>
-              {t('account.memberSince', { date: new Date(profile.createdAt).toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB', { year: 'numeric', month: 'long' }) })}
-            </p>
+        <main className={ac.content}>
+          {tab === 'dashboard' && (
+            <>
+              <div className={ac.welcome}>
+                <h1 className={ac.welcomeTitle}>{t('account.welcome', { name: name.split(' ')[0] || '' })}</h1>
+                <p>{t('account.welcomeText')}</p>
+              </div>
+              <div className={ac.stats}>
+                <button className={ac.stat} onClick={() => setTab('orders')}>
+                  <span className={ac.statIcon}><Svg d={ICONS.bag} size={20} /></span>
+                  <strong>{orders?.length ?? '–'}</strong>
+                  <span>{t('account.statOrders')}</span>
+                </button>
+                <Link href="/wishlist" className={ac.stat}>
+                  <span className={ac.statIcon}><Svg d={ICONS.heart} size={20} /></span>
+                  <strong>{wishlist.length}</strong>
+                  <span>{t('account.statWishlist')}</span>
+                </Link>
+                <button className={ac.stat} onClick={() => setTab('addresses')}>
+                  <span className={ac.statIcon}><Svg d={ICONS.pin} size={20} /></span>
+                  <strong>{addressCount ?? '–'}</strong>
+                  <span>{t('account.statAddresses')}</span>
+                </button>
+              </div>
+              <Panel
+                title={t('account.recentOrders')}
+                action={
+                  orders && orders.length > 5 ? (
+                    <button className={s.linkBtn} onClick={() => setTab('orders')}>
+                      {t('account.viewAll')}
+                    </button>
+                  ) : undefined
+                }
+              >
+                {orders === null ? <div className="spinner" /> : <OrdersTable orders={orders.slice(0, 5)} />}
+              </Panel>
+            </>
           )}
-          <section>
-            <h2 className={s.sectionTitle}>{t('account.recentOrders')}</h2>
-            {orders === null ? <div className="spinner" /> : <OrdersTable orders={orders.slice(0, 5)} />}
-          </section>
-        </div>
-      )}
-      {tab === 'orders' && (orders === null ? <div className="spinner" /> : <OrdersTable orders={orders} />)}
-      {tab === 'addresses' && <AddressBook />}
-      {tab === 'profile' && (profile ? <ProfileForm profile={profile} onSaved={loadProfile} /> : <div className="spinner" />)}
-      {tab === 'password' && (profile ? <PasswordForm hasPassword={profile.hasPassword} /> : <div className="spinner" />)}
+          {tab === 'orders' && (
+            <Panel title={t('account.orders')} hint={t('account.ordersHint')}>
+              {orders === null ? <div className="spinner" /> : <OrdersTable orders={orders} />}
+            </Panel>
+          )}
+          {tab === 'addresses' && (
+            <Panel title={t('account.addresses')} hint={t('account.addressesHint')}>
+              <AddressBook />
+            </Panel>
+          )}
+          {tab === 'profile' && (
+            <Panel title={t('account.profile')} hint={t('account.profileHint')}>
+              {profile ? <ProfileForm profile={profile} onSaved={loadProfile} /> : <div className="spinner" />}
+            </Panel>
+          )}
+          {tab === 'password' && (
+            <Panel title={t('account.password')} hint={t('account.passwordHint')}>
+              {profile ? <PasswordForm hasPassword={profile.hasPassword} /> : <div className="spinner" />}
+            </Panel>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

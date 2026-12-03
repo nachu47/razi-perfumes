@@ -2,7 +2,8 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, Tabs, useAdminApi } from '@/components/admin/ui';
+import { Avatar, EmptyState, Loading } from '@/components/admin/blocks';
 import { useAdminToast } from '@/components/admin/AdminShell';
 
 interface Message {
@@ -54,27 +55,36 @@ export default function AdminMessagesPage() {
   return (
     <>
       <PageHeader title="Messages" description="Submissions from the Contact Us form. Each one is also emailed to the admin address." />
-      <div className={a.toolbar}>
-        <select className={a.select} value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">All messages</option>
-          <option value="unread">Unread</option>
-        </select>
+      <div className={a.filters}>
+        <Tabs
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: '', label: 'All messages' },
+            { value: 'unread', label: 'Unread' },
+          ]}
+        />
       </div>
       <div className={a.tableWrap}>
         {rows === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : rows.length === 0 ? (
-          <p className={a.empty}>Inbox is empty.</p>
+          <EmptyState icon="mail" title={filter ? 'No unread messages' : 'Inbox is empty'} text="Messages from the Contact Us form arrive here." />
         ) : (
           <table className={a.table}>
             <tbody>
               {rows.map((m) => (
                 <Fragment key={m.id}>
                   <tr style={{ cursor: 'pointer', fontWeight: m.isRead ? 400 : 700 }} onClick={() => toggle(m)}>
-                    <td style={{ width: 12 }}>{!m.isRead && <span className={a.badge}>●</span>}</td>
+                    <td style={{ width: 20 }}>{!m.isRead && <span className={a.dot} aria-label="Unread" />}</td>
                     <td>
-                      {m.name}
-                      <div className={a.muted}>{m.email}</div>
+                      <div className={a.person}>
+                        <Avatar name={m.name || m.email} size={30} />
+                        <div>
+                          {m.name}
+                          <div className={a.muted} style={{ fontWeight: 400 }}>{m.email}</div>
+                        </div>
+                      </div>
                     </td>
                     <td>{m.subject}</td>
                     <td className={a.muted} style={{ whiteSpace: 'nowrap' }}>{new Date(m.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</td>
@@ -82,7 +92,7 @@ export default function AdminMessagesPage() {
                   {open === m.id && (
                     <tr>
                       <td />
-                      <td colSpan={3} style={{ background: 'var(--cream)' }}>
+                      <td colSpan={3} style={{ background: '#fbf9f5' }}>
                         <p style={{ whiteSpace: 'pre-wrap', fontSize: 13, lineHeight: 1.7 }}>{m.message}</p>
                         <div className={a.toolbar} style={{ marginTop: 12, marginBottom: 0 }}>
                           <a className={a.btnGold} href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject}`)}`}>Reply by email</a>

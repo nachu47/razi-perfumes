@@ -154,9 +154,15 @@
   transition: transform var(--transition), box-shadow var(--transition);
 }
 .circleImage img {
-  width: 78%;
-  height: 78%;
-  object-fit: contain;
+  /* Fill the whole circle: product photos are often wide banners, which looked
+     like a small rectangle floating inside the ring when letterboxed. */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition);
+}
+.circle:hover .circleImage img {
+  transform: scale(1.06);
 }
 .circle:hover .circleImage {
   transform: translateY(-4px);

@@ -225,7 +225,16 @@
     "chargedIn": "You will be charged in {currency}.",
     "noShipping": "We don't ship to this country yet.",
     "empty": "There is nothing to check out.",
-    "agree": "By placing your order you agree to our Terms & Conditions and Return Policy."
+    "agree": "By placing your order you agree to our Terms & Conditions and Return Policy.",
+    "required": "Please fill in this field",
+    "invalidEmail": "Enter a valid email, e.g. name@example.com",
+    "invalidPhone": "Enter a valid phone number",
+    "fixTitle": "Almost there!",
+    "fixFields": "{count, plural, one {Please complete the highlighted field} other {Please complete the # highlighted fields}} to place your order.",
+    "editOrder": "Edit",
+    "editAddress": "Edit",
+    "doneEditing": "Done",
+    "editingNote": "Changes apply to this order."
   },
   "order": {
     "successTitle": "THANK YOU FOR YOUR ORDER",
@@ -324,7 +333,19 @@
     "unverified": "Please check your inbox to verify your email address.",
     "viewDetails": "View details",
     "recentOrders": "RECENT ORDERS",
-    "memberSince": "Member since {date}"
+    "memberSince": "Member since {date}",
+    "welcome": "Welcome back, {name}",
+    "welcomeText": "Track your orders, manage your addresses and keep your details up to date.",
+    "statOrders": "Orders",
+    "statWishlist": "Wishlist",
+    "statAddresses": "Addresses",
+    "ordersHint": "All your orders and their current status.",
+    "addressesHint": "Saved addresses are offered at checkout.",
+    "profileHint": "Keep your name and phone number up to date for faster checkout.",
+    "passwordHint": "Use at least 8 characters.",
+    "viewAll": "View all",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "menu": "Account menu"
   },
   "contact": {
     "title": "CONTACT US",

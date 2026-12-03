@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import a from './admin.module.css';
-import { ImageUploader, PageHeader, useAdminApi } from './ui';
+import { ImageUploader, PageHeader, Switch, useAdminApi } from './ui';
+import { Icon } from './icons';
+import { Loading } from './blocks';
+import Dropdown from '../Dropdown';
 import { useAdminToast } from './AdminShell';
 
 interface Variant {
@@ -78,7 +80,7 @@ export default function ProductForm({ id }: { id?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  if (!p) return <div className="spinner" />;
+  if (!p) return <Loading />;
 
   const set = <K extends keyof ProductState>(k: K, v: ProductState[K]) => setP({ ...p, [k]: v });
   const text = (k: keyof ProductState) => ({ value: p[k] as string, onChange: (e: { target: { value: string } }) => set(k, e.target.value as never) });
@@ -125,17 +127,15 @@ export default function ProductForm({ id }: { id?: string }) {
   return (
     <form onSubmit={save}>
       <PageHeader
+        back={{ href: '/admin/products', label: 'All products' }}
         title={id ? p.nameEn || 'Edit product' : 'New product'}
         actions={
           <>
             {id && (
               <a href={`/product/${p.slug}`} target="_blank" rel="noopener" className={a.btnGhost}>
-                View in store ↗
+                <Icon name="external" size={14} /> View in store
               </a>
             )}
-            <Link href="/admin/products" className={a.btnGhost}>
-              Back
-            </Link>
             <button className={a.btnGold} disabled={saving}>
               {saving ? 'Saving…' : 'Save product'}
             </button>
@@ -151,29 +151,28 @@ export default function ProductForm({ id }: { id?: string }) {
           {field('URL slug *', <input className={a.input} required value={p.slug} onChange={(e) => { setSlugTouched(true); set('slug', slugify(e.target.value)); }} />, { help: `/product/${p.slug || '…'}` })}
           {field(
             'Collection',
-            <select className={a.select} value={p.collectionId} onChange={(e) => set('collectionId', e.target.value)}>
-              <option value="">— None —</option>
-              {collections.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nameEn}
-                </option>
-              ))}
-            </select>,
+            <Dropdown className={a.select} ariaLabel="Collection" value={p.collectionId} onChange={(v) => set('collectionId', v)} options={[{ value: '', label: '— None —' }, ...collections.map((c) => ({ value: c.id, label: c.nameEn }))]} />,
           )}
           {field(
             'Gender',
-            <select className={a.select} value={p.gender} onChange={(e) => set('gender', e.target.value as ProductState['gender'])}>
-              <option value="UNISEX">Unisex</option>
-              <option value="MALE">Male</option>
-              <option value="FEMALE">Female</option>
-            </select>,
+            <Dropdown
+              className={a.select}
+              ariaLabel="Gender"
+              value={p.gender}
+              onChange={(v) => set('gender', v as ProductState['gender'])}
+              options={[
+                { value: 'UNISEX', label: 'Unisex' },
+                { value: 'MALE', label: 'Male' },
+                { value: 'FEMALE', label: 'Female' },
+              ]}
+            />,
           )}
           <div className={a.field}>
             <span className={a.label}>Visibility</span>
-            <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', paddingTop: 6 }}>
-              <label className={a.check}><input type="checkbox" checked={p.isActive} onChange={(e) => set('isActive', e.target.checked)} /> Active</label>
-              <label className={a.check}><input type="checkbox" checked={p.isFeatured} onChange={(e) => set('isFeatured', e.target.checked)} /> Featured (Luxury Line)</label>
-              <label className={a.check}><input type="checkbox" checked={p.isRecommended} onChange={(e) => set('isRecommended', e.target.checked)} /> Recommended</label>
+            <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', paddingTop: 6 }}>
+              <Switch checked={p.isActive} onChange={(v) => set('isActive', v)} label="Active" />
+              <Switch checked={p.isFeatured} onChange={(v) => set('isFeatured', v)} label="Featured (Luxury Line)" />
+              <Switch checked={p.isRecommended} onChange={(v) => set('isRecommended', v)} label="Recommended" />
             </div>
           </div>
           {field('Description (English)', <textarea className={a.textarea} {...text('descriptionEn')} />, { full: true })}
@@ -188,7 +187,7 @@ export default function ProductForm({ id }: { id?: string }) {
             <div key={src + i} className={a.imageTile}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" />
-              {i === 0 && <span className="first">MAIN</span>}
+              {i === 0 && <span className={a.first}>MAIN</span>}
               <button type="button" onClick={() => set('images', p.images.filter((_, j) => j !== i))} aria-label="Remove image">
                 ✕
               </button>

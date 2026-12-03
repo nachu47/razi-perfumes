@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import s from '@/styles/page.module.css';
 import { api } from '@/lib/client-api';
+import Dropdown from '../Dropdown';
 
 export default function RetryPayment({ orderNumber, token, methods, current }: { orderNumber: string; token: string; methods: string[]; current: string }) {
   const t = useTranslations();
@@ -32,13 +33,7 @@ export default function RetryPayment({ orderNumber, token, methods, current }: {
             <label className={s.label} htmlFor="retry-method">
               {t('order.retryWith')}
             </label>
-            <select id="retry-method" className={s.select} value={method} onChange={(e) => setMethod(e.target.value)}>
-              {online.map((m) => (
-                <option key={m} value={m}>
-                  {t(`checkout.methods.${m}`)}
-                </option>
-              ))}
-            </select>
+            <Dropdown id="retry-method" className={s.select} value={method} onChange={setMethod} options={online.map((m) => ({ value: m, label: t(`checkout.methods.${m}`) }))} />
           </div>
           <button className={`${s.btn} ${s.block}`} onClick={() => retry(method)} disabled={busy !== null}>
             {busy === method ? t('checkout.placing') : t('order.retry')}

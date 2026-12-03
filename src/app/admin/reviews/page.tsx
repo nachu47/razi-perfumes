@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, Tabs, useAdminApi } from '@/components/admin/ui';
+import { Avatar, EmptyState, Loading } from '@/components/admin/blocks';
 import { useAdminToast } from '@/components/admin/AdminShell';
 
 interface Review {
@@ -50,18 +51,22 @@ export default function AdminReviewsPage() {
   return (
     <>
       <PageHeader title="Reviews" description="Customer reviews are hidden until you approve them." />
-      <div className={a.toolbar}>
-        <select className={a.select} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="pending">Awaiting approval</option>
-          <option value="approved">Approved</option>
-          <option value="">All</option>
-        </select>
+      <div className={a.filters}>
+        <Tabs
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'pending', label: 'Awaiting approval' },
+            { value: 'approved', label: 'Approved' },
+            { value: '', label: 'All' },
+          ]}
+        />
       </div>
       <div className={a.tableWrap}>
         {rows === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : rows.length === 0 ? (
-          <p className={a.empty}>No reviews here.</p>
+          <EmptyState icon="star" title={status === 'pending' ? 'Nothing waiting for approval' : 'No reviews here'} text="Customer reviews stay hidden on the store until you approve them." />
         ) : (
           <table className={a.table}>
             <thead>
@@ -82,20 +87,27 @@ export default function AdminReviewsPage() {
                       {r.product.nameEn}
                     </Link>
                   </td>
-                  <td style={{ color: 'var(--gold)', whiteSpace: 'nowrap' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</td>
+                  <td className={a.stars}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</td>
                   <td style={{ maxWidth: 380 }}>{r.comment}</td>
                   <td>
-                    {r.user.name || '—'}
-                    <div className={a.muted}>{r.user.email}</div>
+                    <div className={a.person}>
+                      <Avatar name={r.user.name || r.user.email} size={30} />
+                      <div>
+                        {r.user.name || '—'}
+                        <div className={a.muted}>{r.user.email}</div>
+                      </div>
+                    </div>
                   </td>
                   <td>{new Date(r.createdAt).toLocaleDateString('en-GB')}</td>
-                  <td style={{ whiteSpace: 'nowrap', textAlign: 'end' }}>
+                  <td>
+                    <div className={a.rowActions}>
                     {r.isApproved ? (
                       <button className={a.btnGhost} onClick={() => setApproved(r, false)}>Hide</button>
                     ) : (
                       <button className={a.btnGold} onClick={() => setApproved(r, true)}>Approve</button>
                     )}{' '}
                     <button className={a.btnDanger} onClick={() => remove(r)}>Delete</button>
+                    </div>
                   </td>
                 </tr>
               ))}

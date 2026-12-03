@@ -6,6 +6,7 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import styles from './ProductListing.module.css';
 import { useStore } from './providers/StoreProvider';
 import { pick } from '@/lib/site';
+import Dropdown from './Dropdown';
 
 const NOTES = ['spicy', 'woody', 'sweet', 'fruity', 'floral', 'musky', 'oud'] as const;
 // Size filter per the brief: inspired versions come in 50ml / 100ml; Signature bottles are 200ml.
@@ -58,14 +59,13 @@ export default function FilterBar({
           <label className={styles.filterLabel} htmlFor="f-collection">
             {t('collection')}
           </label>
-          <select id="f-collection" value={get('collection')} onChange={(e) => update({ collection: e.target.value })} className={styles.filterSelect}>
-            <option value="all">{t('allCollections')}</option>
-            {collections.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {pick(locale, c.nameEn, c.nameAr).toUpperCase()}
-              </option>
-            ))}
-          </select>
+          <Dropdown
+            id="f-collection"
+            value={get('collection')}
+            onChange={(v) => update({ collection: v })}
+            className={styles.filterDropdown}
+            options={[{ value: 'all', label: t('allCollections') }, ...collections.map((c) => ({ value: c.slug, label: pick(locale, c.nameEn, c.nameAr).toUpperCase() }))]}
+          />
         </div>
       )}
 
@@ -73,40 +73,44 @@ export default function FilterBar({
         <label className={styles.filterLabel} htmlFor="f-gender">
           {t('gender')}
         </label>
-        <select id="f-gender" value={get('gender')} onChange={(e) => update({ gender: e.target.value })} className={styles.filterSelect}>
-          <option value="all">{t('allGenders')}</option>
-          <option value="male">{t('male')}</option>
-          <option value="female">{t('female')}</option>
-          <option value="unisex">{t('unisex')}</option>
-        </select>
+        <Dropdown
+          id="f-gender"
+          value={get('gender')}
+          onChange={(v) => update({ gender: v })}
+          className={styles.filterDropdown}
+          options={[
+            { value: 'all', label: t('allGenders') },
+            { value: 'male', label: t('male') },
+            { value: 'female', label: t('female') },
+            { value: 'unisex', label: t('unisex') },
+          ]}
+        />
       </div>
 
       <div className={styles.filterGroup}>
         <label className={styles.filterLabel} htmlFor="f-size">
           {t('volume')}
         </label>
-        <select id="f-size" value={get('size')} onChange={(e) => update({ size: e.target.value })} className={styles.filterSelect}>
-          <option value="all">{t('allSizes')}</option>
-          {SIZES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {t(s.key)}
-            </option>
-          ))}
-        </select>
+        <Dropdown
+          id="f-size"
+          value={get('size')}
+          onChange={(v) => update({ size: v })}
+          className={styles.filterDropdown}
+          options={[{ value: 'all', label: t('allSizes') }, ...SIZES.map((s) => ({ value: s.value, label: t(s.key) }))]}
+        />
       </div>
 
       <div className={styles.filterGroup}>
         <label className={styles.filterLabel} htmlFor="f-note">
           {t('scent')}
         </label>
-        <select id="f-note" value={get('note')} onChange={(e) => update({ note: e.target.value })} className={styles.filterSelect}>
-          <option value="all">{t('allScents')}</option>
-          {NOTES.map((n) => (
-            <option key={n} value={n}>
-              {t(`notes.${n}`)}
-            </option>
-          ))}
-        </select>
+        <Dropdown
+          id="f-note"
+          value={get('note')}
+          onChange={(v) => update({ note: v })}
+          className={styles.filterDropdown}
+          options={[{ value: 'all', label: t('allScents') }, ...NOTES.map((n) => ({ value: n, label: t(`notes.${n}`) }))]}
+        />
       </div>
 
       <form
@@ -149,12 +153,18 @@ export default function FilterBar({
         <label className={styles.filterLabel} htmlFor="f-sort">
           {t('sort')}
         </label>
-        <select id="f-sort" value={params.get('sort') ?? 'newest'} onChange={(e) => update({ sort: e.target.value === 'newest' ? null : e.target.value })} className={styles.filterSelect}>
-          <option value="newest">{t('newest')}</option>
-          <option value="price-asc">{t('priceAsc')}</option>
-          <option value="price-desc">{t('priceDesc')}</option>
-          <option value="best-selling">{t('bestSelling')}</option>
-        </select>
+        <Dropdown
+          id="f-sort"
+          value={params.get('sort') ?? 'newest'}
+          onChange={(v) => update({ sort: v === 'newest' ? null : v })}
+          className={styles.filterDropdown}
+          options={[
+            { value: 'newest', label: t('newest') },
+            { value: 'price-asc', label: t('priceAsc') },
+            { value: 'price-desc', label: t('priceDesc') },
+            { value: 'best-selling', label: t('bestSelling') },
+          ]}
+        />
       </div>
 
       {active && (

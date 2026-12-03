@@ -150,7 +150,8 @@
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--mid-gray);
-  padding: 10px 32px 10px 16px;
+  padding: 10px 14px 10px 16px;
+  border-radius: 8px;
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 600;

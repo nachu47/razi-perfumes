@@ -142,3 +142,34 @@ export function contactAdminEmail(m: { name: string; email: string; phone?: stri
 <p style="white-space:pre-wrap;background:#F9F5EF;padding:16px;border-radius:4px">${esc(m.message)}</p>${button(`${SITE_URL}/admin/messages`, 'OPEN INBOX')}`;
   return { subject: `Contact form: ${m.subject}`, html: layout(body) };
 }
+
+/** Admin-sent wishlist / cart reminder. `message` is the admin's (already filled-in) text. */
+export function reminderEmail(r: {
+  kind: 'WISHLIST' | 'CART';
+  message: string;
+  products: { name: string; image: string | null; slug: string; label?: string }[];
+}) {
+  const subject = r.kind === 'CART' ? 'Your cart is waiting for you' : 'Still thinking about it?';
+  // Strip the raw link from the text: the email has a proper button instead.
+  const text = r.message.replace(/\s*https?:\/\/\S+/g, '').trim();
+  const paragraphs = text
+    .split(/\n{2,}|\n/)
+    .filter(Boolean)
+    .map((p) => `<p style="margin:0 0 14px">${esc(p)}</p>`)
+    .join('');
+  const cards = r.products
+    .slice(0, 4)
+    .map(
+      (p) => `<tr><td style="padding:10px 0;border-bottom:1px solid #EAE5DF">
+<table cellpadding="0" cellspacing="0"><tr>
+${p.image ? `<td style="padding-right:14px"><img src="${esc(p.image)}" width="64" height="76" alt="" style="display:block;object-fit:contain;background:#F9F5EF;border-radius:6px"></td>` : ''}
+<td style="font-size:14px"><a href="${absoluteUrl(`/product/${p.slug}`)}" style="color:#120F0D;text-decoration:none;font-weight:600">${esc(p.name)}</a>${p.label ? `<br><span style="color:#7E756C;font-size:12px">${esc(p.label)}</span>` : ''}</td>
+</tr></table></td></tr>`,
+    )
+    .join('');
+  const href = r.kind === 'CART' ? absoluteUrl('/cart') : r.products.length === 1 ? absoluteUrl(`/product/${r.products[0]!.slug}`) : absoluteUrl('/wishlist');
+  const html = layout(
+    `${paragraphs}<table width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0">${cards}</table>${button(href, r.kind === 'CART' ? 'COMPLETE YOUR ORDER' : 'VIEW NOW')}`,
+  );
+  return { subject, html, text: r.message };
+}

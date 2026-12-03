@@ -16,12 +16,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     listProducts({ recommended: true, pageSize: 12, sort: 'newest' }),
     listProducts({ featured: true, pageSize: 12, sort: 'newest' }),
     getCollections(),
-    listProducts({ sort: 'best-selling', pageSize: 1 }),
+    listProducts({ sort: 'best-selling', pageSize: 6 }),
     listProducts({ sort: 'newest', pageSize: 1 }),
   ]);
   // Circles under the categories use a real product photo each
   const highlights = [
-    { key: 'bestSellers' as const, href: '/shop?sort=best-selling', image: topSeller.items[0]?.image ?? null },
+    // Never show the same photo twice: with no sales yet, the "best seller" is often the newest product.
+    {
+      key: 'bestSellers' as const,
+      href: '/shop?sort=best-selling',
+      image: (topSeller.items.find((p) => p.image && p.image !== newest.items[0]?.image) ?? topSeller.items[0])?.image ?? null,
+    },
     { key: 'newArrivals' as const, href: '/shop?sort=newest', image: newest.items[0]?.image ?? null },
   ];
   const setsCollection = collections.find((c) => c.slug === 'gift-sets');

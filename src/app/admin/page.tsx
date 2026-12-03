@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import a from '@/components/admin/admin.module.css';
 import { formatMoney, toNum } from '@/lib/money';
-import { Icon, type IconName } from '@/components/admin/icons';
+import { Icon } from '@/components/admin/icons';
+import { EmptyState, Stat } from '@/components/admin/blocks';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 export const dynamic = 'force-dynamic';
@@ -20,31 +21,6 @@ const revenueWhere = {
 function chip(status: string) {
   const cls = ['DELIVERED', 'PAID', 'CONFIRMED'].includes(status) ? a.chipGreen : ['CANCELLED', 'FAILED', 'REFUNDED'].includes(status) ? a.chipRed : ['SHIPPED', 'PROCESSING'].includes(status) ? a.chipBlue : a.chipGold;
   return <span className={`${a.chip} ${cls}`}>{status}</span>;
-}
-
-function Stat({ icon, label, value, sub }: { icon: IconName; label: string; value: React.ReactNode; sub: React.ReactNode }) {
-  return (
-    <div className={a.stat}>
-      <div className={a.statIcon}>
-        <Icon name={icon} size={20} />
-      </div>
-      <div className={a.statLabel}>{label}</div>
-      <div className={a.statValue}>{value}</div>
-      <div className={a.muted}>{sub}</div>
-    </div>
-  );
-}
-
-function Empty({ icon, title, text }: { icon: IconName; title: string; text: string }) {
-  return (
-    <div className={a.emptyState}>
-      <span className={a.emptyIcon}>
-        <Icon name={icon} size={22} />
-      </span>
-      <strong>{title}</strong>
-      <span>{text}</span>
-    </div>
-  );
 }
 
 export default async function AdminDashboard() {
@@ -157,7 +133,7 @@ export default async function AdminDashboard() {
             Recent orders <Link href="/admin/orders" className={a.link}>View all →</Link>
           </div>
           {recent.length === 0 ? (
-            <Empty icon="orders" title="No orders yet" text="New orders will show up here as soon as customers buy." />
+            <EmptyState icon="orders" title="No orders yet" text="New orders will show up here as soon as customers buy." />
           ) : (
             <div className={a.tableWrap} style={{ border: 'none' }}>
               <table className={a.table}>
@@ -198,7 +174,7 @@ export default async function AdminDashboard() {
             Low stock <Link href="/admin/products?status=low-stock" className={a.link}>Manage →</Link>
           </div>
           {lowStock.length === 0 ? (
-            <Empty icon="check" title="Stock looks good" text="Every product has more than 5 in stock." />
+            <EmptyState icon="check" title="Stock looks good" text="Every product has more than 5 in stock." />
           ) : (
             <table className={a.table}>
               <tbody>
@@ -226,7 +202,7 @@ export default async function AdminDashboard() {
           Latest WhatsApp enquiries <Link href="/admin/enquiries" className={a.link}>View all →</Link>
         </div>
         {enquiries.length === 0 ? (
-          <Empty icon="chat" title="No enquiries yet" text="When customers ask about a product on WhatsApp, it appears here." />
+          <EmptyState icon="chat" title="No enquiries yet" text="When customers ask about a product on WhatsApp, it appears here." />
         ) : (
           <table className={a.table}>
             <tbody>

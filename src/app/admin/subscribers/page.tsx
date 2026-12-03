@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, SearchInput, useAdminApi } from '@/components/admin/ui';
+import { Avatar, EmptyState, Loading } from '@/components/admin/blocks';
 import { useAdminToast } from '@/components/admin/AdminShell';
 
 interface Subscriber {
@@ -43,14 +44,14 @@ export default function AdminSubscribersPage() {
           </a>
         }
       />
-      <div className={a.toolbar}>
-        <input className={a.input} placeholder="Filter by email" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 240 }} />
+      <div className={a.filters}>
+        <SearchInput placeholder="Filter by email" value={q} onChange={setQ} />
       </div>
       <div className={a.tableWrap}>
         {shown === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : shown.length === 0 ? (
-          <p className={a.empty}>No subscribers yet.</p>
+          <EmptyState icon="send" title={q ? 'No matching subscribers' : 'No subscribers yet'} text="People who sign up in the footer newsletter form appear here." />
         ) : (
           <table className={a.table}>
             <thead>
@@ -63,7 +64,12 @@ export default function AdminSubscribersPage() {
             <tbody>
               {shown.map((s) => (
                 <tr key={s.id}>
-                  <td>{s.email}</td>
+                  <td>
+                    <div className={a.person}>
+                      <Avatar name={s.email} size={30} />
+                      {s.email}
+                    </div>
+                  </td>
                   <td>{new Date(s.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                   <td style={{ textAlign: 'end' }}>
                     <button className={a.btnDanger} onClick={() => remove(s)}>

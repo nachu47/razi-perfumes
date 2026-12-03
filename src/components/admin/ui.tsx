@@ -1,17 +1,68 @@
 'use client';
 import { useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import a from './admin.module.css';
 import { useAdminToast } from './AdminShell';
+import { Icon } from './icons';
 
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+export function PageHeader({ title, description, actions, back, lead }: { title: string; description?: ReactNode; actions?: ReactNode; back?: { href: string; label: string }; lead?: ReactNode }) {
   return (
-    <div className={a.topbar}>
-      <div>
-        <h1 className={a.h1}>{title}</h1>
-        {description && <p className={a.desc}>{description}</p>}
+    <>
+      {back && (
+        <Link href={back.href} className={a.backLink}>
+          <span className={a.backArrow}>
+            <Icon name="arrow" size={14} />
+          </span>
+          {back.label}
+        </Link>
+      )}
+      <div className={a.topbar}>
+        <div className={a.topbarMain}>
+          {lead}
+          <div>
+            <h1 className={a.h1}>{title}</h1>
+            {description && <p className={a.desc}>{description}</p>}
+          </div>
+        </div>
+        {actions && <div className={a.actions}>{actions}</div>}
       </div>
-      {actions && <div className={a.toolbar} style={{ marginBottom: 0 }}>{actions}</div>}
+    </>
+  );
+}
+
+/** Search box with a leading icon. */
+export function SearchInput({ value, onChange, placeholder = 'Search…' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <label className={a.search}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input className={a.input} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+    </label>
+  );
+}
+
+/** Segmented control for a small set of status filters. */
+export function Tabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
+  return (
+    <div className={a.tabs} role="tablist">
+      {options.map((o) => (
+        <button key={o.value || 'all'} type="button" role="tab" aria-selected={value === o.value} className={`${a.tab} ${value === o.value ? a.tabActive : ''}`} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
     </div>
+  );
+}
+
+/** On/off toggle (a styled checkbox). */
+export function Switch({ checked, onChange, label, ariaLabel }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; ariaLabel?: string }) {
+  return (
+    <label className={a.switchLabel}>
+      <input type="checkbox" className={a.switch} checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label={ariaLabel} />
+      {label && <span>{label}</span>}
+    </label>
   );
 }
 
@@ -54,7 +105,8 @@ export function ImageUploader({ onUploaded, folder = 'products', multiple = true
   };
   return (
     <label className={a.uploadTile} aria-busy={busy}>
-      {busy ? 'Uploading…' : label}
+      {!busy && <Icon name="image" size={20} />}
+      <span>{busy ? 'Uploading…' : label}</span>
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple={multiple} hidden onChange={(e) => upload(e.target.files)} />
     </label>
   );

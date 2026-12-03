@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, StatusChip, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, SearchInput, StatusChip, Tabs, useAdminApi } from '@/components/admin/ui';
+import { Avatar, EmptyState, Loading } from '@/components/admin/blocks';
 import { useAdminToast } from '@/components/admin/AdminShell';
 
 interface Enquiry {
@@ -71,20 +72,24 @@ export default function AdminEnquiriesPage() {
           </Link>
         }
       />
-      <div className={a.toolbar}>
-        <select className={a.select} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
-          <option value="NEW">New</option>
-          <option value="CONTACTED">Contacted</option>
-          <option value="CLOSED">Closed</option>
-          <option value="">All</option>
-        </select>
-        <input className={a.input} placeholder="Product, name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 260 }} />
+      <div className={a.filters}>
+        <Tabs
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'NEW', label: 'New' },
+            { value: 'CONTACTED', label: 'Contacted' },
+            { value: 'CLOSED', label: 'Closed' },
+            { value: '', label: 'All' },
+          ]}
+        />
+        <SearchInput placeholder="Product, name, email or phone" value={q} onChange={setQ} />
       </div>
       <div className={a.tableWrap}>
         {rows === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : rows.length === 0 ? (
-          <p className={a.empty}>No enquiries here.</p>
+          <EmptyState icon="chat" title={status === 'NEW' ? 'No new enquiries' : 'No enquiries here'} text="Each “Enquire on WhatsApp” click on a product page is saved here." />
         ) : (
           <table className={a.table}>
             <thead>
@@ -125,14 +130,17 @@ export default function AdminEnquiriesPage() {
                     </td>
                     <td style={{ minWidth: 230 }}>
                       {e.user ? (
-                        <>
-                          <Link href={`/admin/customers/${e.user.id}`} className={a.link}>
-                            {e.user.name || e.user.email}
-                          </Link>
-                          <div className={a.muted}>{e.user.email}</div>
-                          {phone && <div className={a.muted}>{phone}</div>}
-                          <div className={a.muted}>Last login: {e.user.lastLoginAt ? fmt(e.user.lastLoginAt) : '—'}</div>
-                        </>
+                        <div className={a.person} style={{ alignItems: 'flex-start' }}>
+                          <Avatar name={e.user.name || e.user.email} size={30} />
+                          <div>
+                            <Link href={`/admin/customers/${e.user.id}`} className={a.link}>
+                              {e.user.name || e.user.email}
+                            </Link>
+                            <div className={a.muted}>{e.user.email}</div>
+                            {phone && <div className={a.muted}>{phone}</div>}
+                            <div className={a.muted}>Last login: {e.user.lastLoginAt ? fmt(e.user.lastLoginAt) : '—'}</div>
+                          </div>
+                        </div>
                       ) : (
                         <>
                           <span className={a.chip}>GUEST</span>
@@ -156,7 +164,8 @@ export default function AdminEnquiriesPage() {
                         onBlur={() => notes[e.id] !== undefined && notes[e.id] !== (e.adminNote ?? '') && update(e, { adminNote: notes[e.id] }, 'Note saved')}
                       />
                     </td>
-                    <td style={{ whiteSpace: 'nowrap', textAlign: 'end' }}>
+                    <td>
+                      <div className={a.rowActions}>
                       {phone && (
                         <a className={a.btnGhost} href={`https://wa.me/${phone.replace(/\D/g, '')}`} target="_blank" rel="noopener">
                           WhatsApp
@@ -175,6 +184,7 @@ export default function AdminEnquiriesPage() {
                       <button className={a.btnDanger} onClick={() => remove(e)}>
                         Delete
                       </button>
+                      </div>
                     </td>
                   </tr>
                 );

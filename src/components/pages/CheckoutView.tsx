@@ -5,10 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import s from '@/styles/page.module.css';
+import ck from './Checkout.module.css';
 import { useStore } from '../providers/StoreProvider';
 import { api, ClientApiError } from '@/lib/client-api';
 import { COUNTRIES, type CountryCode } from '@/lib/countries';
 import { pick } from '@/lib/site';
+import Dropdown from '../Dropdown';
 import type { Quote } from '@/lib/pricing';
 
 type Address = {
@@ -47,7 +49,7 @@ export function AddressFields({
   const t = useTranslations('checkout');
   const { locale } = useStore();
   const set = (k: keyof Address) => (e: { target: { value: string } }) => onChange({ ...value, [k]: e.target.value });
-  const err = (k: string) => errors[`${prefix}.${k}`] && <span className={s.fieldError}>{errors[`${prefix}.${k}`]}</span>;
+  const err = (k: string) => <FieldError message={errors[`${prefix}.${k}`]} />;
   const field = (k: keyof Address, label: string, opts: { required?: boolean; type?: string; autoComplete?: string } = {}) => (
     <div className={s.field}>
       <label className={s.label} htmlFor={`${prefix}-${k}`}>
@@ -56,7 +58,8 @@ export function AddressFields({
       </label>
       <input
         id={`${prefix}-${k}`}
-        className={s.input}
+        className={`${s.input} ${errors[`${prefix}.${k}`] ? ck.inputError : ''}`}
+        aria-invalid={Boolean(errors[`${prefix}.${k}`])}
         value={(value[k] as string) ?? ''}
         onChange={set(k)}
         required={opts.required}
@@ -77,13 +80,13 @@ export function AddressFields({
           <label className={s.label} htmlFor={`${prefix}-country`}>
             {t('country')} *
           </label>
-          <select id={`${prefix}-country`} className={s.select} value={value.country} onChange={set('country')}>
-            {COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.flag} {locale === 'ar' ? c.nameAr : c.nameEn}
-              </option>
-            ))}
-          </select>
+          <Dropdown
+            id={`${prefix}-country`}
+            className={s.select}
+            value={value.country}
+            onChange={(v) => set('country')({ target: { value: v } })}
+            options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.flag} ${locale === 'ar' ? c.nameAr : c.nameEn}`, text: locale === 'ar' ? c.nameAr : c.nameEn }))}
+          />
         </div>
         {field('city', t('city'), { required: true, autoComplete: 'address-level1' })}
       </div>
@@ -109,6 +112,27 @@ export function AddressFields({
   );
 }
 
+function PencilIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />
+    </svg>
+  );
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <span className={ck.fieldError} role="alert">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 7v6M12 17h.01" />
+      </svg>
+      {message}
+    </span>
+  );
+}
+
 export function errorsFromDetails(err: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   if (err instanceof ClientApiError && Array.isArray(err.details)) {
@@ -120,7 +144,7 @@ export function errorsFromDetails(err: unknown): Record<string, string> {
 export default function CheckoutView() {
   const t = useTranslations();
   const params = useSearchParams();
-  const { user, country, locale, money, refreshCart, cart } = useStore();
+  const { user, country, locale, money, refreshCart, cart, toast } = useStore();
   const buyNowId = params.get('buyNow');
   const buyNow = buyNowId ? { variantId: buyNowId, quantity: Math.min(20, Math.max(1, Number(params.get('qty')) || 1)) } : undefined;
 
@@ -137,6 +161,8 @@ export default function CheckoutView() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [placing, setPlacing] = useState(false);
+  const [showFix, setShowFix] = useState(false);
+  const [editingSaved, setEditingSaved] = useState(false);
 
   // Prefill contact + saved addresses for signed-in customers
   useEffect(() => {
@@ -181,6 +207,7 @@ export default function CheckoutView() {
 
   const chooseAddress = (id: string) => {
     setSelected(id);
+    setEditingSaved(false);
     const a = addresses.find((x) => x.id === id);
     setAddress(a ? { ...emptyAddress(country.code), ...a } : { ...emptyAddress(address.country), fullName: address.fullName, phone: address.phone });
   };
@@ -190,8 +217,57 @@ export default function CheckoutView() {
     setCouponCode(couponInput.trim().toUpperCase());
   };
 
+  // Clear a field's error as soon as the customer edits it.
+  const clearError = (...keys: string[]) =>
+    setErrors((prev) => {
+      if (!keys.some((k) => prev[k])) return prev;
+      const next = { ...prev };
+      for (const k of keys) delete next[k];
+      return next;
+    });
+  const updateAddress = (a: Address) => {
+    clearError(...(Object.keys(a) as (keyof Address)[]).filter((k) => a[k] !== address[k]).map((k) => `address.${k}`));
+    setAddress(a);
+  };
+
+  /** Friendly client-side checks (replaces the browser's plain "Please fill out this field" bubbles). */
+  const validate = () => {
+    const e: Record<string, string> = {};
+    const required = t('checkout.required');
+    const digits = (v: string) => v.replace(/\D/g, '').length;
+    if (!email.trim()) e.email = required;
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) e.email = t('checkout.invalidEmail');
+    if (!phone.trim()) e.phone = required;
+    else if (digits(phone) < 7) e.phone = t('checkout.invalidPhone');
+    for (const k of ['fullName', 'phone', 'city', 'area', 'street', 'building'] as const) {
+      const v = String(address[k] ?? '').trim();
+      if (!v) e[`address.${k}`] = required;
+      else if (k === 'phone' && digits(v) < 7) e[`address.${k}`] = t('checkout.invalidPhone');
+    }
+    return e;
+  };
+
+  const fieldId = (key: string) => (key === 'email' ? 'co-email' : key === 'phone' ? 'co-phone' : `address-${key.replace('address.', '')}`);
+
   const placeOrder = async (e: FormEvent) => {
     e.preventDefault();
+    const found = validate();
+    const keys = Object.keys(found);
+    if (keys.length) {
+      setErrors(found);
+      setFormError('');
+      setShowFix(true);
+      if (selected !== 'new' && keys.some((k) => k.startsWith('address.'))) setEditingSaved(true);
+      toast(t('checkout.fixFields', { count: keys.length }), 'error');
+      // Wait for the fields to render, then bring the first problem into view.
+      setTimeout(() => {
+        const el = document.getElementById(fieldId(keys[0]!));
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus({ preventScroll: true });
+      }, 60);
+      return;
+    }
+    setShowFix(false);
     setErrors({});
     setFormError('');
     setPlacing(true);
@@ -247,12 +323,31 @@ export default function CheckoutView() {
           </Link>
         </div>
       ) : (
-        <form onSubmit={placeOrder} className={s.twoCol} noValidate={false}>
+        <form onSubmit={placeOrder} className={s.twoCol} noValidate>
           <div className={s.form} style={{ gap: 36 }}>
-            {formError && <div className={s.alertError} role="alert">{formError}</div>}
+            {showFix && Object.keys(errors).length > 0 && (
+              <div className={ck.notice} role="alert">
+                <span className={ck.noticeIcon} aria-hidden="true">!</span>
+                <div>
+                  <strong>{t('checkout.fixTitle')}</strong>
+                  <p>{t('checkout.fixFields', { count: Object.keys(errors).length })}</p>
+                </div>
+              </div>
+            )}
+            {formError && (
+              <div className={`${ck.notice} ${ck.noticeError}`} role="alert">
+                <span className={ck.noticeIcon} aria-hidden="true">!</span>
+                <div>
+                  <p>{formError}</p>
+                </div>
+              </div>
+            )}
 
-            <section>
-              <h2 className={s.sectionTitle}>{t('checkout.contact')}</h2>
+            <section className={ck.section}>
+              <h2 className={ck.sectionTitle}>
+                <span className={ck.step}>1</span>
+                {t('checkout.contact')}
+              </h2>
               {!user && (
                 <p className={s.muted} style={{ marginBottom: 14 }}>
                   {t('checkout.guestNote')}{' '}
@@ -266,32 +361,72 @@ export default function CheckoutView() {
                   <label className={s.label} htmlFor="co-email">
                     {t('checkout.email')} *
                   </label>
-                  <input id="co-email" type="email" required className={s.input} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-                  {errors.email && <span className={s.fieldError}>{errors.email}</span>}
+                  <input
+                    id="co-email"
+                    type="email"
+                    required
+                    aria-invalid={Boolean(errors.email)}
+                    className={`${s.input} ${errors.email ? ck.inputError : ''}`}
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError('email');
+                    }}
+                    autoComplete="email"
+                  />
+                  <FieldError message={errors.email} />
                 </div>
                 <div className={s.field}>
                   <label className={s.label} htmlFor="co-phone">
                     {t('checkout.phone')} *
                   </label>
-                  <input id="co-phone" type="tel" required className={s.input} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder={country.phonePrefix} />
-                  {errors.phone && <span className={s.fieldError}>{errors.phone}</span>}
+                  <input
+                    id="co-phone"
+                    type="tel"
+                    required
+                    aria-invalid={Boolean(errors.phone)}
+                    className={`${s.input} ${errors.phone ? ck.inputError : ''}`}
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      clearError('phone');
+                    }}
+                    autoComplete="tel"
+                    placeholder={country.phonePrefix}
+                  />
+                  <FieldError message={errors.phone} />
                 </div>
               </div>
             </section>
 
-            <section>
-              <h2 className={s.sectionTitle}>{t('checkout.shippingAddress')}</h2>
+            <section className={ck.section}>
+              <h2 className={ck.sectionTitle}>
+                <span className={ck.step}>2</span>
+                {t('checkout.shippingAddress')}
+              </h2>
               {addresses.length > 0 && (
                 <div className={s.options} style={{ marginBottom: 20 }}>
                   {addresses.map((a) => (
                     <label key={a.id} className={`${s.option} ${selected === a.id ? s.optionActive : ''}`}>
                       <input type="radio" name="addr" checked={selected === a.id} onChange={() => chooseAddress(a.id!)} />
-                      <span>
+                      <span style={{ flex: 1 }}>
                         <span className={s.optionTitle}>{a.fullName}</span>
                         <span className={s.optionHint} style={{ display: 'block' }}>
                           {[a.area, a.block && `Block ${a.block}`, a.street, a.building, a.city, a.country].filter(Boolean).join(', ')}
                         </span>
                       </span>
+                      <button
+                        type="button"
+                        className={ck.editBtn}
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          if (selected !== a.id) chooseAddress(a.id!);
+                          setEditingSaved(true);
+                        }}
+                      >
+                        <PencilIcon />
+                        {t('checkout.editAddress')}
+                      </button>
                     </label>
                   ))}
                   <label className={`${s.option} ${selected === 'new' ? s.optionActive : ''}`}>
@@ -300,10 +435,18 @@ export default function CheckoutView() {
                   </label>
                 </div>
               )}
-              {(selected === 'new' || addresses.length === 0) && (
+              {(selected === 'new' || addresses.length === 0 || editingSaved) && (
                 <>
-                  <AddressFields value={address} onChange={setAddress} errors={errors} />
-                  {user && (
+                  {editingSaved && selected !== 'new' && (
+                    <div className={ck.editingBar}>
+                      <span>{t('checkout.editingNote')}</span>
+                      <button type="button" className={ck.editBtn} onClick={() => setEditingSaved(false)}>
+                        {t('checkout.doneEditing')}
+                      </button>
+                    </div>
+                  )}
+                  <AddressFields value={address} onChange={updateAddress} errors={errors} />
+                  {user && selected === 'new' && (
                     <label className={s.checkbox} style={{ marginTop: 14 }}>
                       <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
                       {t('checkout.saveAddress')}
@@ -314,8 +457,11 @@ export default function CheckoutView() {
               {!quote.shipping.available && <p className={s.alertError} style={{ marginTop: 14 }}>{t('checkout.noShipping')}</p>}
             </section>
 
-            <section>
-              <h2 className={s.sectionTitle}>{t('checkout.payment')}</h2>
+            <section className={ck.section}>
+              <h2 className={ck.sectionTitle}>
+                <span className={ck.step}>3</span>
+                {t('checkout.payment')}
+              </h2>
               <div className={s.options}>
                 {quote.paymentMethods.map((m) => (
                   <label key={m} className={`${s.option} ${paymentMethod === m ? s.optionActive : ''}`}>
@@ -336,7 +482,13 @@ export default function CheckoutView() {
           </div>
 
           <aside className={`${s.card} ${s.sticky}`}>
-            <h2 className={s.sectionTitle}>{t('cart.summary')}</h2>
+            <div className={ck.summaryHead}>
+              <h2 className={s.sectionTitle} style={{ margin: 0 }}>{t('cart.summary')}</h2>
+              <Link href={buyNow && items[0] ? `/product/${items[0].slug}` : '/cart'} className={ck.editBtn}>
+                <PencilIcon />
+                {t('checkout.editOrder')}
+              </Link>
+            </div>
             <div className={s.lines} style={{ marginBottom: 16 }}>
               {items.map((i) => (
                 <div key={i.variantId} className={`${s.line} ${s.lineSmall}`}>

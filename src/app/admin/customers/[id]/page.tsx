@@ -3,6 +3,7 @@ import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import a from '@/components/admin/admin.module.css';
 import { PageHeader, StatusChip, useAdminApi } from '@/components/admin/ui';
+import { Avatar, EmptyState, Loading, Stat } from '@/components/admin/blocks';
 import { formatMoney } from '@/lib/money';
 import { getCountry } from '@/lib/countries';
 import type { OrderDTO } from '@/lib/order-dto';
@@ -53,7 +54,7 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
     void call<CustomerDetail>(`/api/admin/customers/${id}`).then(setC);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
-  if (!c) return <div className="spinner" />;
+  if (!c) return <Loading />;
 
   const spent = c.orders.filter((o) => o.orderStatus !== 'CANCELLED').reduce((s, o) => s + o.total, 0);
   const waNumber = c.phone?.replace(/\D/g, '');
@@ -61,6 +62,8 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <PageHeader
+        back={{ href: '/admin/customers', label: 'All customers' }}
+        lead={<Avatar name={c.name || c.email} size={56} />}
         title={c.name || c.email}
         description={`Customer since ${new Date(c.createdAt).toLocaleDateString('en-GB', { dateStyle: 'long' })}`}
         actions={
@@ -71,47 +74,31 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
                 WhatsApp
               </a>
             )}
-            <Link href="/admin/customers" className={a.btnGhost}>
-              Back
-            </Link>
           </>
         }
       />
 
       <div className={a.grid4}>
-        <div className={a.stat}>
-          <div className={a.statLabel}>Contact</div>
-          <div style={{ marginTop: 6, fontSize: 13, lineHeight: 1.6 }}>
-            {c.email} {c.emailVerified ? '✓' : <span className={a.muted}>(unverified)</span>}
-            <br />
-            {c.phone || <span className={a.muted}>No phone</span>}
-          </div>
-        </div>
-        <div className={a.stat}>
-          <div className={a.statLabel}>Last login</div>
-          <div style={{ marginTop: 6, fontSize: 13 }}>{c.lastLoginAt ? fmt(c.lastLoginAt) : '—'}</div>
-          <div className={a.muted}>{c.loginCount} sign-in{c.loginCount === 1 ? '' : 's'}</div>
-        </div>
-        <div className={a.stat}>
-          <div className={a.statLabel}>Orders</div>
-          <div className={a.statValue}>{c.orders.length}</div>
-          <div className={a.muted}>{c.orders.length ? `≈ ${spent.toFixed(3)} (order currencies)` : 'No purchases yet'}</div>
-        </div>
-        <div className={a.stat}>
-          <div className={a.statLabel}>Interest</div>
-          <div style={{ marginTop: 6, fontSize: 13, lineHeight: 1.6 }}>
-            {c.productViews.length} products viewed
-            <br />
-            {c.enquiries.length} WhatsApp enquiries · {c._count.wishlistItems} wishlisted
-          </div>
-        </div>
+        <Stat
+          icon="mail"
+          label="Contact"
+          value={<span style={{ fontSize: 14, fontWeight: 600, wordBreak: 'break-all' }}>{c.email}</span>}
+          sub={
+            <>
+              {c.emailVerified ? <span style={{ color: '#1d5235' }}>✓ Verified</span> : 'Unverified'} · {c.phone || 'No phone'}
+            </>
+          }
+        />
+        <Stat icon="clock" label="Last login" value={<span style={{ fontSize: 16 }}>{c.lastLoginAt ? fmt(c.lastLoginAt) : '—'}</span>} sub={`${c.loginCount} sign-in${c.loginCount === 1 ? '' : 's'}`} />
+        <Stat icon="orders" label="Orders" value={c.orders.length} sub={c.orders.length ? `≈ ${spent.toFixed(3)} (order currencies)` : 'No purchases yet'} />
+        <Stat icon="star" label="Interest" value={c.productViews.length} sub={`products viewed · ${c.enquiries.length} enquiries · ${c._count.wishlistItems} wishlisted`} />
       </div>
 
       <div className={a.cols2}>
         <div className={a.panel}>
           <div className={a.panelTitle}>Recently viewed</div>
           {c.productViews.length === 0 ? (
-            <p className={a.empty}>No product views recorded yet.</p>
+            <EmptyState icon="box" title="No views yet" text="Products this customer opens will be listed here." />
           ) : (
             <table className={a.table}>
               <thead>
@@ -140,7 +127,7 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
               WhatsApp enquiries <Link href="/admin/enquiries" className={a.link}>All →</Link>
             </div>
             {c.enquiries.length === 0 ? (
-              <p className={a.empty}>No enquiries.</p>
+              <EmptyState icon="chat" title="No enquiries" />
             ) : (
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
                 {c.enquiries.map((e) => (
@@ -155,7 +142,7 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
           <div className={a.panel}>
             <div className={a.panelTitle}>Wishlist</div>
             {c.wishlistItems.length === 0 ? (
-              <p className={a.empty}>Empty.</p>
+              <EmptyState icon="star" title="Wishlist is empty" />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {c.wishlistItems.map((w) => (
@@ -172,7 +159,7 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
           Orders {c.orders.length > 0 && <Link href={`/admin/orders?userId=${c.id}`} className={a.link}>Filter in orders →</Link>}
         </div>
         {c.orders.length === 0 ? (
-          <p className={a.empty}>No orders yet.</p>
+          <EmptyState icon="orders" title="No orders yet" />
         ) : (
           <table className={a.table}>
             <thead>
@@ -193,7 +180,7 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
                   <td>{new Date(o.createdAt).toLocaleDateString('en-GB')}</td>
                   <td><StatusChip status={o.orderStatus} /></td>
                   <td><StatusChip status={o.paymentStatus} /> <span className={a.muted}>{o.paymentMethod}</span></td>
-                  <td>{formatMoney(o.total, o.currency)}</td>
+                  <td><strong>{formatMoney(o.total, o.currency)}</strong></td>
                 </tr>
               ))}
             </tbody>
@@ -204,11 +191,11 @@ export default function AdminCustomerPage({ params }: { params: Promise<{ id: st
       <div className={a.panel}>
         <div className={a.panelTitle}>Address book</div>
         {c.addresses.length === 0 ? (
-          <p className={a.empty}>No saved addresses.</p>
+          <EmptyState icon="pin" title="No saved addresses" />
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 12 }}>
+          <div className={a.cardGrid}>
             {c.addresses.map((ad) => (
-              <div key={ad.id} className={a.stat} style={{ fontSize: 13, lineHeight: 1.6 }}>
+              <div key={ad.id} className={a.miniCard}>
                 {ad.isDefault && <span className={`${a.chip} ${a.chipGold}`}>DEFAULT</span>}
                 <div><strong>{ad.fullName}</strong> · {ad.phone}</div>
                 <div>{[ad.area, ad.block && `Block ${ad.block}`, ad.street, ad.building].filter(Boolean).join(', ')}</div>

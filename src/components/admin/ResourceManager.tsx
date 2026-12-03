@@ -1,7 +1,9 @@
 'use client';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import a from './admin.module.css';
-import { ImageField, PageHeader, useAdminApi } from './ui';
+import { ImageField, PageHeader, SearchInput, Switch, useAdminApi } from './ui';
+import { EmptyState, Loading } from './blocks';
+import Dropdown from '../Dropdown';
 import { useAdminToast } from './AdminShell';
 import { RESOURCES, type FieldDef } from '@/lib/admin/resources';
 
@@ -9,7 +11,7 @@ type Row = Record<string, unknown>;
 
 function displayCell(f: FieldDef | undefined, key: string, v: unknown) {
   if (v === null || v === undefined || v === '') return <span className={a.muted}>—</span>;
-  if (typeof v === 'boolean') return <span className={`${a.chip} ${v ? a.chipGreen : a.chipRed}`}>{v ? 'YES' : 'NO'}</span>;
+  if (typeof v === 'boolean') return <span className={`${a.chip} ${v ? a.chipGreen : a.chipRed}`}>{v ? 'Yes' : 'No'}</span>;
   if (f?.type === 'image' || key.startsWith('image')) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={String(v)} alt="" className={a.thumb} />;
@@ -47,7 +49,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
     return () => clearTimeout(t);
   }, [load]);
 
-  if (!def) return <p className={a.empty}>Unknown section.</p>;
+  if (!def) return <EmptyState icon="file" title="Unknown section" />;
   const fieldsByName = Object.fromEntries(def.fields.map((f) => [f.name, f]));
 
   const openNew = () =>
@@ -91,21 +93,18 @@ export default function ResourceManager({ resource }: { resource: string }) {
     const disabled = Boolean(editing!.id && f.readOnlyOnEdit);
     switch (f.type) {
       case 'bool':
-        return (
-          <label className={a.check}>
-            <input type="checkbox" checked={Boolean(v)} onChange={(e) => set(e.target.checked)} /> {f.label}
-          </label>
-        );
+        return <Switch checked={Boolean(v)} onChange={set} label={f.label} />;
       case 'select':
         return (
-          <select className={a.select} value={String(v)} onChange={(e) => set(e.target.value)} required={f.required} disabled={disabled}>
-            <option value="">— Select —</option>
-            {f.options!.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+          <Dropdown
+            className={a.select}
+            ariaLabel={f.label}
+            value={String(v)}
+            onChange={set}
+            required={f.required}
+            disabled={disabled}
+            options={[{ value: '', label: '— Select —' }, ...f.options!.map((o) => ({ value: o.value, label: o.label }))]}
+          />
         );
       case 'textarea':
         return <textarea className={a.textarea} dir={f.dir} value={String(v)} onChange={(e) => set(e.target.value)} required={f.required} />;
@@ -138,15 +137,26 @@ export default function ResourceManager({ resource }: { resource: string }) {
         }
       />
       {def.searchable && (
-        <div className={a.toolbar}>
-          <input className={a.input} placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 240 }} />
+        <div className={a.filters}>
+          <SearchInput value={q} onChange={setQ} placeholder={`Search ${def.title.toLowerCase()}…`} />
         </div>
       )}
       <div className={a.tableWrap}>
         {rows === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : rows.length === 0 ? (
-          <p className={a.empty}>Nothing here yet.</p>
+          <EmptyState
+            icon="inbox"
+            title={q ? 'Nothing matches your search' : `No ${def.title.toLowerCase()} yet`}
+            action={
+              !q &&
+              def.canCreate !== false && (
+                <button className={a.btnGold} onClick={openNew}>
+                  + New {def.singular.toLowerCase()}
+                </button>
+              )
+            }
+          />
         ) : (
           <table className={a.table}>
             <thead>
@@ -163,7 +173,8 @@ export default function ResourceManager({ resource }: { resource: string }) {
                   {def.columns.map((c) => (
                     <td key={c}>{displayCell(fieldsByName[c], c, row[c])}</td>
                   ))}
-                  <td style={{ whiteSpace: 'nowrap', textAlign: 'end' }}>
+                  <td>
+                    <div className={a.rowActions}>
                     <button className={a.btnGhost} onClick={() => openEdit(row)}>
                       Edit
                     </button>{' '}
@@ -172,6 +183,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
                         Delete
                       </button>
                     )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -183,7 +195,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
       {editing && (
         <div className={a.modalBackdrop} onClick={(e) => e.target === e.currentTarget && setEditing(null)}>
           <form className={a.modal} onSubmit={save}>
-            <h2 className={a.h1} style={{ fontSize: 18, marginBottom: 20 }}>
+            <h2 className={a.modalTitle}>
               {editing.id ? `Edit ${def.singular.toLowerCase()}` : `New ${def.singular.toLowerCase()}`}
             </h2>
             <div className={a.form}>

@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, Switch, useAdminApi } from '@/components/admin/ui';
+import { Loading } from '@/components/admin/blocks';
+import { Icon } from '@/components/admin/icons';
 import { useAdminToast } from '@/components/admin/AdminShell';
 
 interface Settings {
@@ -24,7 +26,7 @@ export default function AdminSettingsPage() {
     void call<Settings>('/api/admin/settings').then(setS);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (!s) return <div className="spinner" />;
+  if (!s) return <Loading />;
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -44,15 +46,18 @@ export default function AdminSettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" />
+      <PageHeader title="WhatsApp & payments" description="How customers reach you and how they pay at checkout." />
       <form onSubmit={save} className={a.panel} style={{ marginTop: 0 }}>
-        <div className={a.panelTitle}>WhatsApp enquiries</div>
+        <div className={a.panelTitle}>
+          <span className={a.chipRow}>
+            <span className={a.statIcon} style={{ margin: 0, width: 34, height: 34 }}><Icon name="chat" size={17} /></span>
+            WhatsApp enquiries
+          </span>
+        </div>
         <div className={a.form}>
-          <label className={a.check}>
-            <input type="checkbox" checked={s.whatsappEnabled} onChange={(e) => setS({ ...s, whatsappEnabled: e.target.checked })} />
-            Show “Enquire on WhatsApp” on product pages
-          </label>
-          <div />
+          <div className={a.full}>
+            <Switch checked={s.whatsappEnabled} onChange={(v) => setS({ ...s, whatsappEnabled: v })} label="Show “Enquire on WhatsApp” on product pages" />
+          </div>
           <div className={a.field}>
             <span className={a.label}>WhatsApp number *</span>
             <input className={a.input} value={s.whatsappNumber ?? ''} onChange={(e) => setS({ ...s, whatsappNumber: e.target.value })} placeholder="96550000000" inputMode="tel" />
@@ -86,7 +91,12 @@ export default function AdminSettingsPage() {
       </form>
 
       <div className={a.panel}>
-        <div className={a.panelTitle}>Payments</div>
+        <div className={a.panelTitle}>
+          <span className={a.chipRow}>
+            <span className={a.statIcon} style={{ margin: 0, width: 34, height: 34 }}><Icon name="currency" size={17} /></span>
+            Payments
+          </span>
+        </div>
         <p style={{ fontSize: 13, lineHeight: 1.8 }}>
           Gateway: <strong>{s.paymentProvider === 'myfatoorah' ? 'MyFatoorah' : s.paymentProvider === 'mock' ? 'Sandbox (test only)' : 'None — Cash on Delivery only'}</strong>
           {s.paymentProvider === 'myfatoorah' && (

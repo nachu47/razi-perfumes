@@ -3,9 +3,14 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, StatusChip, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, SearchInput, StatusChip, useAdminApi } from '@/components/admin/ui';
+import { Avatar, EmptyState, Loading } from '@/components/admin/blocks';
 import { formatMoney } from '@/lib/money';
 import type { OrderDTO } from '@/lib/order-dto';
+import Dropdown from '@/components/Dropdown';
+
+const nice = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ');
+
 
 export default function AdminOrdersPage() {
   const call = useAdminApi();
@@ -32,28 +37,23 @@ export default function AdminOrdersPage() {
   return (
     <>
       <PageHeader title="Orders" description="Click an order to update its status, mark Cash-on-Delivery orders as paid, record refunds or print an invoice." />
-      <div className={a.toolbar}>
-        <input className={a.input} placeholder="Order #, email or phone" value={filters.q} onChange={set('q')} style={{ minWidth: 220 }} />
-        <select className={a.select} value={filters.status} onChange={set('status')} aria-label="Order status">
-          <option value="">All statuses</option>
-          {['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <select className={a.select} value={filters.payment} onChange={set('payment')} aria-label="Payment status">
-          <option value="">All payments</option>
-          {['PENDING', 'PAID', 'FAILED', 'REFUNDED'].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <select className={a.select} value={filters.method} onChange={set('method')} aria-label="Payment method">
-          <option value="">All methods</option>
-          {['COD', 'KNET', 'CARD', 'APPLE_PAY'].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <input className={a.input} type="date" value={filters.from} onChange={set('from')} aria-label="From date" />
-        <input className={a.input} type="date" value={filters.to} onChange={set('to')} aria-label="To date" />
+      <div className={a.filters}>
+        <SearchInput placeholder="Order #, email or phone" value={filters.q} onChange={(v) => set('q')({ target: { value: v } })} />
+        <div style={{ minWidth: 150 }}>
+          <Dropdown className={a.select} ariaLabel="Order status" value={filters.status} onChange={(v) => set('status')({ target: { value: v } })}
+            options={[{ value: '', label: 'All statuses' }, ...['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((s) => ({ value: s, label: nice(s) }))]} />
+        </div>
+        <div style={{ minWidth: 150 }}>
+          <Dropdown className={a.select} ariaLabel="Payment status" value={filters.payment} onChange={(v) => set('payment')({ target: { value: v } })}
+            options={[{ value: '', label: 'All payments' }, ...['PENDING', 'PAID', 'FAILED', 'REFUNDED'].map((s) => ({ value: s, label: nice(s) }))]} />
+        </div>
+        <div style={{ minWidth: 150 }}>
+          <Dropdown className={a.select} ariaLabel="Payment method" value={filters.method} onChange={(v) => set('method')({ target: { value: v } })}
+            options={[{ value: '', label: 'All methods' }, { value: 'COD', label: 'Cash on delivery' }, { value: 'KNET', label: 'KNET' }, { value: 'CARD', label: 'Card' }, { value: 'APPLE_PAY', label: 'Apple Pay' }]} />
+        </div>
+        <input className={a.input} type="date" value={filters.from} onChange={set('from')} aria-label="From date" title="From date" />
+        <span className={a.muted}>to</span>
+        <input className={a.input} type="date" value={filters.to} onChange={set('to')} aria-label="To date" title="To date" />
         {filters.userId && (
           <button className={a.btnGhost} onClick={() => setFilters({ ...filters, userId: '' })}>
             Customer filter ✕
@@ -62,9 +62,9 @@ export default function AdminOrdersPage() {
       </div>
       <div className={a.tableWrap}>
         {data === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : data.items.length === 0 ? (
-          <p className={a.empty}>No orders match these filters.</p>
+          <EmptyState icon="orders" title="No orders found" text="Try changing the filters — new orders appear here as soon as customers check out." />
         ) : (
           <table className={a.table}>
             <thead>
@@ -88,8 +88,13 @@ export default function AdminOrdersPage() {
                   </td>
                   <td>{new Date(o.createdAt).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}</td>
                   <td>
-                    {String(o.shippingAddress.fullName ?? '')}
-                    <div className={a.muted}>{o.email}</div>
+                    <div className={a.person}>
+                      <Avatar name={String(o.shippingAddress.fullName || o.email)} size={30} />
+                      <div>
+                        {String(o.shippingAddress.fullName ?? '')}
+                        <div className={a.muted}>{o.email}</div>
+                      </div>
+                    </div>
                   </td>
                   <td>{o.items.reduce((s, i) => s + i.quantity, 0)}</td>
                   <td>
@@ -98,7 +103,7 @@ export default function AdminOrdersPage() {
                   <td>
                     <StatusChip status={o.paymentStatus} /> <span className={a.muted}>{o.paymentMethod}</span>
                   </td>
-                  <td>{formatMoney(o.total, o.currency)}</td>
+                  <td><strong>{formatMoney(o.total, o.currency)}</strong></td>
                 </tr>
               ))}
             </tbody>
@@ -106,7 +111,7 @@ export default function AdminOrdersPage() {
         )}
       </div>
       {data && data.pageCount > 1 && (
-        <div className={a.toolbar} style={{ justifyContent: 'space-between', marginTop: 16 }}>
+        <div className={a.pager}>
           <button className={a.btnGhost} disabled={page <= 1} onClick={() => setPage(page - 1)}>
             ← Previous
           </button>

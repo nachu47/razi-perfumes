@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import styles from './CountryModal.module.css';
 import logo from '../assets/logo.png';
 import TransparentLogo from './TransparentLogo';
+import Dropdown from './Dropdown';
 import { useStore } from './providers/StoreProvider';
 import { useSwitchLocale } from './Footer';
 import { COUNTRIES, type CountryCode } from '@/lib/countries';
@@ -49,11 +50,16 @@ export default function CountryModal() {
               {t('language')}
             </label>
             <div className={styles.selectWrapper}>
-              <select id="cm-lang" value={selectedLang} onChange={(e) => setSelectedLang(e.target.value)} className={styles.dropdown}>
-                <option value="en">{t('english')}</option>
-                <option value="ar">{t('arabic')}</option>
-              </select>
-              <span className={styles.chevron}>▼</span>
+              <Dropdown
+                id="cm-lang"
+                value={selectedLang}
+                onChange={setSelectedLang}
+                className={styles.dropdown}
+                options={[
+                  { value: 'en', label: t('english') },
+                  { value: 'ar', label: t('arabic') },
+                ]}
+              />
             </div>
           </div>
 
@@ -62,14 +68,17 @@ export default function CountryModal() {
               {t('region')}
             </label>
             <div className={styles.selectWrapper}>
-              <select id="cm-country" value={selectedCountry} onChange={(e) => setSelectedCountry(e.target.value as CountryCode)} className={styles.dropdown}>
-                {COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.flag} {locale === 'ar' ? `${c.nameAr} (${c.symbolAr})` : `${c.nameEn.toUpperCase()} (${c.currency === 'KWD' ? 'KD' : c.currency})`}
-                  </option>
-                ))}
-              </select>
-              <span className={styles.chevron}>▼</span>
+              <Dropdown
+                id="cm-country"
+                value={selectedCountry}
+                onChange={(v) => setSelectedCountry(v as CountryCode)}
+                className={styles.dropdown}
+                options={COUNTRIES.map((c) => ({
+                  value: c.code,
+                  label: `${c.flag} ${locale === 'ar' ? `${c.nameAr} (${c.symbolAr})` : `${c.nameEn.toUpperCase()} (${c.currency === 'KWD' ? 'KD' : c.currency})`}`,
+                  text: locale === 'ar' ? c.nameAr : c.nameEn,
+                }))}
+              />
             </div>
           </div>
         </div>

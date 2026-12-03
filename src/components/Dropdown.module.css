@@ -1,0 +1,140 @@
+.root {
+  position: relative;
+  display: block;
+  min-width: 0;
+  --dd-bg: #ffffff;
+  --dd-text: var(--dark, #120f0d);
+  --dd-muted: var(--mid-gray, #7e756c);
+  --dd-border: #ece6dd;
+  --dd-hover: rgba(203, 166, 0, 0.1);
+  --dd-selected: var(--gold-dark, #9e8100);
+}
+.dark {
+  --dd-bg: #1d1915;
+  --dd-text: rgba(255, 255, 255, 0.9);
+  --dd-muted: rgba(255, 255, 255, 0.5);
+  --dd-border: rgba(255, 255, 255, 0.1);
+  --dd-hover: rgba(203, 166, 0, 0.16);
+  --dd-selected: var(--gold-light, #e0c13d);
+}
+
+/* Default trigger look when no className is passed */
+.trigger {
+  padding: 10px 14px;
+  border: 1px solid var(--dd-border);
+  border-radius: 10px;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* Layout applied on top of whatever trigger class the page uses */
+.triggerLayout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  cursor: pointer;
+  text-align: start;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.triggerLayout:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.triggerOpen {
+  border-color: var(--gold, #cba600) !important;
+  box-shadow: 0 0 0 3px rgba(203, 166, 0, 0.14);
+}
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chevron {
+  flex: none;
+  opacity: 0.6;
+  transition: transform 0.2s ease;
+}
+.triggerOpen .chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 400;
+  min-width: 100%;
+  max-width: min(360px, 90vw);
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--dd-bg);
+  border: 1px solid var(--dd-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(18, 15, 13, 0.06), 0 16px 40px rgba(18, 15, 13, 0.16);
+  animation: ddIn 0.16s ease-out;
+  scrollbar-width: thin;
+}
+.menuUp {
+  top: auto;
+  bottom: calc(100% + 6px);
+  animation-name: ddInUp;
+}
+@keyframes ddIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes ddInUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--dd-text);
+  font-family: var(--font-body, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.optionActive {
+  background: var(--dd-hover);
+}
+.optionSelected {
+  color: var(--dd-selected);
+  font-weight: 600;
+}
+.optionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hiddenInput {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

@@ -21,6 +21,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { href: '/admin/orders', label: 'Orders', icon: 'orders' },
       { href: '/admin/enquiries', label: 'WhatsApp enquiries', icon: 'chat', badge: 'enquiries' },
       { href: '/admin/customers', label: 'Customers', icon: 'users' },
+      { href: '/admin/reminders', label: 'Wishlist & cart reminders', icon: 'bell' },
       { href: '/admin/resources/coupons', label: 'Coupons', icon: 'tag' },
     ],
   },

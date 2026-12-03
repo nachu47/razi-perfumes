@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import styles from './Header.module.css';
 import logo from '../assets/logo.png';
 import TransparentLogo from './TransparentLogo';
@@ -11,6 +11,9 @@ export default function Header() {
   const t = useTranslations('common');
   const { cartCount, wishlist, setCartOpen, setSearchOpen, setMenuOpen, setCountryModalOpen, user } = useStore();
   const [scrolled, setScrolled] = useState(false);
+  // Transparent header only works over the homepage hero image; every other page
+  // has a light background, so the white logo/icons need the solid dark bar.
+  const onHome = usePathname() === '/';
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -20,7 +23,7 @@ export default function Header() {
   }, []);
 
   return (
-    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
+    <header className={`${styles.header} ${scrolled || !onHome ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
         {/* Left: Shop Trigger */}
         <div className={styles.left}>

@@ -2,7 +2,10 @@
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, StatusChip, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, StatusChip, Switch, useAdminApi } from '@/components/admin/ui';
+import { Avatar, Loading } from '@/components/admin/blocks';
+import { Icon } from '@/components/admin/icons';
+import Dropdown from '@/components/Dropdown';
 import { useAdminToast } from '@/components/admin/AdminShell';
 import { formatMoney } from '@/lib/money';
 import { getCountry } from '@/lib/countries';
@@ -32,7 +35,7 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
     void load();
   }, [load]);
 
-  if (!order) return <div className="spinner" />;
+  if (!order) return <Loading />;
   const m = (n: number) => formatMoney(n, order.currency);
   const addr = order.shippingAddress as Record<string, string>;
 
@@ -50,17 +53,13 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <PageHeader
+        back={{ href: '/admin/orders', label: 'All orders' }}
         title={`Order ${order.orderNumber}`}
         description={`Placed ${new Date(order.createdAt).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' })} · ${order.locale === 'ar' ? 'Arabic' : 'English'} storefront`}
         actions={
-          <>
-            <Link href="/admin/orders" className={a.btnGhost}>
-              Back
-            </Link>
-            <a href={`/admin/orders/${id}/invoice`} target="_blank" rel="noopener" className={a.btn}>
-              Print invoice
-            </a>
-          </>
+          <a href={`/admin/orders/${id}/invoice`} target="_blank" rel="noopener" className={a.btn}>
+            <Icon name="file" size={15} /> Print invoice
+          </a>
         }
       />
 
@@ -102,13 +101,13 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
                 ))}
               </tbody>
             </table>
-            <div style={{ maxWidth: 320, marginInlineStart: 'auto', marginTop: 14, fontSize: 13 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>{m(order.subtotal)}</span></div>
+            <div className={a.summary}>
+              <div className={a.sumRow}><span>Subtotal</span><span>{m(order.subtotal)}</span></div>
               {order.discount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Discount {order.couponCode && `(${order.couponCode})`}</span><span>- {m(order.discount)}</span></div>
+                <div className={a.sumRow}><span>Discount {order.couponCode && `(${order.couponCode})`}</span><span>- {m(order.discount)}</span></div>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Shipping</span><span>{order.shippingFee > 0 ? m(order.shippingFee) : 'Free'}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, borderTop: '1px solid var(--light-gray)', marginTop: 6, paddingTop: 6 }}>
+              <div className={a.sumRow}><span>Shipping</span><span>{order.shippingFee > 0 ? m(order.shippingFee) : 'Free'}</span></div>
+              <div className={`${a.sumRow} ${a.sumTotal}`}>
                 <span>Total</span>
                 <span>{m(order.total)}</span>
               </div>
@@ -131,32 +130,34 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
         <div>
           <div className={a.panel} style={{ marginTop: 0 }}>
             <div className={a.panelTitle}>Status</div>
-            <p style={{ marginBottom: 12 }}>
+            <div className={a.chipRow} style={{ marginBottom: 14 }}>
               <StatusChip status={order.orderStatus} /> <StatusChip status={order.paymentStatus} /> <span className={a.muted}>{order.paymentMethod}{order.paymentProvider ? ` via ${order.paymentProvider}` : ''}</span>
-            </p>
+            </div>
             {order.paymentReference && <p className={a.muted} style={{ marginBottom: 12 }}>Payment ref: {order.paymentReference}</p>}
             <div className={a.field}>
               <span className={a.label}>Fulfilment status</span>
-              <select className={a.select} value={orderStatus} onChange={(e) => setOrderStatus(e.target.value)}>
-                {['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
+              <Dropdown
+                className={a.select}
+                ariaLabel="Fulfilment status"
+                value={orderStatus}
+                onChange={setOrderStatus}
+                options={['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((s) => ({ value: s, label: s.charAt(0) + s.slice(1).toLowerCase() }))}
+              />
             </div>
             <div className={a.field} style={{ marginTop: 10 }}>
               <span className={a.label}>Note (optional — included in the customer email)</span>
               <textarea className={a.textarea} style={{ minHeight: 60 }} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="e.g. Tracking number 123…" />
             </div>
-            <label className={a.check} style={{ marginTop: 10 }}>
-              <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Email the customer about this change
-            </label>
+            <div style={{ marginTop: 14 }}>
+              <Switch checked={notify} onChange={setNotify} label="Email the customer about this change" />
+            </div>
             <div className={a.formActions} style={{ justifyContent: 'flex-start' }}>
               <button className={a.btnGold} disabled={busy || orderStatus === order.orderStatus} onClick={() => update({ orderStatus }, 'Order status updated')}>
                 Update status
               </button>
             </div>
-            <hr style={{ border: 0, borderTop: '1px solid var(--light-gray)', margin: '16px 0' }} />
-            <div className={a.toolbar}>
+            <hr className={a.divider} />
+            <div className={a.toolbar} style={{ marginBottom: 0 }}>
               {order.paymentMethod === 'COD' && order.paymentStatus !== 'PAID' && order.orderStatus !== 'CANCELLED' && (
                 <button className={a.btn} disabled={busy} onClick={() => update({ paymentStatus: 'PAID' }, 'Marked as paid')}>
                   Mark COD as paid
@@ -176,24 +177,37 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
 
           <div className={a.panel}>
             <div className={a.panelTitle}>Customer</div>
-            <p style={{ fontSize: 13, lineHeight: 1.7 }}>
-              {order.customer ? (
-                <Link href={`/admin/customers/${order.customer.id}`} className={a.link}>
-                  {order.customer.name || order.customer.email}
-                </Link>
-              ) : (
-                <span className={a.chip}>GUEST</span>
-              )}
-              <br />
-              <a href={`mailto:${order.email}`} className={a.link}>{order.email}</a>
-              <br />
-              <a href={`tel:${order.phone}`}>{order.phone}</a>
-            </p>
+            <div className={a.info}>
+              <div className={a.person}>
+                <Avatar name={order.customer?.name || String(addr.fullName || order.email)} />
+                <div>
+                  {order.customer ? (
+                    <Link href={`/admin/customers/${order.customer.id}`} className={a.link}>
+                      {order.customer.name || order.customer.email}
+                    </Link>
+                  ) : (
+                    <>
+                      <strong>{addr.fullName}</strong> <span className={a.chip}>Guest</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className={a.infoRow}>
+                <Icon name="mail" size={15} />
+                <a href={`mailto:${order.email}`} className={a.link}>{order.email}</a>
+              </div>
+              <div className={a.infoRow}>
+                <Icon name="chat" size={15} />
+                <a href={`tel:${order.phone}`}>{order.phone}</a>
+              </div>
+            </div>
           </div>
 
           <div className={a.panel}>
             <div className={a.panelTitle}>Shipping address</div>
-            <p style={{ fontSize: 13, lineHeight: 1.7 }}>
+            <p className={a.infoRow} style={{ fontSize: 13, lineHeight: 1.7 }}>
+              <Icon name="pin" size={15} />
+              <span>
               <strong>{addr.fullName}</strong> · {addr.phone}
               <br />
               {[addr.area, addr.block && `Block ${addr.block}`, addr.street && `Street ${addr.street}`, addr.building && `Building ${addr.building}`, addr.floor && `Floor ${addr.floor}`, addr.apartment && `Apt ${addr.apartment}`].filter(Boolean).join(', ')}
@@ -205,6 +219,7 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
                   <em className={a.muted}>Notes: {addr.notes}</em>
                 </>
               )}
+              </span>
             </p>
             {order.notes && <p className={a.muted}>Order notes: {order.notes}</p>}
           </div>

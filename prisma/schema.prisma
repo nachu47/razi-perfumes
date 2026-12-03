@@ -41,6 +41,7 @@ model User {
   reviews       Review[]
   cart          Cart?
   wishlistItems WishlistItem[]
+  reminders     Reminder[]
   resetTokens   PasswordResetToken[]
 }
 
@@ -490,5 +491,23 @@ model StoreSetting {
   whatsappNumber     String? // international format, digits only, e.g. 96550000000
   whatsappGreetingEn String   @default("Hello Razi Perfumes! I would like to ask about:")
   whatsappGreetingAr String   @default("مرحباً رازي للعطور! أود الاستفسار عن:")
+  // Admin → customer reminders. Placeholders: {name} {products} {urgency} {link}
+  reminderWishlistTemplate String @default("Hi {name}! We noticed you saved {products} to your wishlist. It's still waiting for you{urgency} Take another look: {link}")
+  reminderCartTemplate     String @default("Hi {name}! Your cart is calling: {products} is still in your cart{urgency} Complete your order before it runs out: {link}")
   updatedAt          DateTime @updatedAt
+}
+
+// One row per reminder an admin sent (WhatsApp click or email), for "last reminded" + history.
+model Reminder {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String // WISHLIST | CART
+  channel   String // WHATSAPP | EMAIL
+  message   String
+  sentById  String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, createdAt])
 }

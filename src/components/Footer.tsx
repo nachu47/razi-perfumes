@@ -6,6 +6,7 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import styles from './Footer.module.css';
 import logo from '../assets/logo.png';
 import TransparentLogo from './TransparentLogo';
+import Dropdown from './Dropdown';
 import { useStore } from './providers/StoreProvider';
 import { COUNTRIES, type CountryCode } from '@/lib/countries';
 import { api } from '@/lib/client-api';
@@ -178,31 +179,31 @@ export default function Footer() {
           <p className={styles.copyright}>{t('rights', { year: new Date().getFullYear() })}</p>
           <div className={styles.selectors}>
             <div className={styles.selectWrapper}>
-              <select
+              <Dropdown
+                variant="dark"
                 className={styles.footerSelect}
-                aria-label={t('selectCountry')}
+                ariaLabel={t('selectCountry')}
                 value={country.code}
-                onChange={(e) => void setCountry(e.target.value as CountryCode)}
-              >
-                {COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {locale === 'ar' ? `${c.nameAr} (${c.symbolAr})` : `${c.nameEn.toUpperCase()} (${c.currency === 'KWD' ? 'KD' : c.currency})`}
-                  </option>
-                ))}
-              </select>
-              <span className={styles.selectChevron}>▼</span>
+                onChange={(v) => void setCountry(v as CountryCode)}
+                options={COUNTRIES.map((c) => ({
+                  value: c.code,
+                  label: `${c.flag} ${locale === 'ar' ? `${c.nameAr} (${c.symbolAr})` : `${c.nameEn.toUpperCase()} (${c.currency === 'KWD' ? 'KD' : c.currency})`}`,
+                  text: locale === 'ar' ? c.nameAr : c.nameEn,
+                }))}
+              />
             </div>
             <div className={styles.selectWrapper}>
-              <select
+              <Dropdown
+                variant="dark"
                 className={styles.footerSelect}
-                aria-label={t('selectLanguage')}
+                ariaLabel={t('selectLanguage')}
                 value={locale}
-                onChange={(e) => switchLocale(e.target.value as 'en' | 'ar')}
-              >
-                <option value="en">{t('english')}</option>
-                <option value="ar">{t('arabic')}</option>
-              </select>
-              <span className={styles.selectChevron}>▼</span>
+                onChange={(v) => switchLocale(v as 'en' | 'ar')}
+                options={[
+                  { value: 'en', label: t('english') },
+                  { value: 'ar', label: t('arabic') },
+                ]}
+              />
             </div>
           </div>
         </div>

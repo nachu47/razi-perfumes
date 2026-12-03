@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, kd, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, SearchInput, kd, useAdminApi } from '@/components/admin/ui';
+import { Avatar, EmptyState, Loading } from '@/components/admin/blocks';
 
 interface Customer {
   id: string;
@@ -33,14 +34,15 @@ export default function AdminCustomersPage() {
   return (
     <>
       <PageHeader title="Customers" description="Registered accounts, most recently active first. Open a customer to see their recently viewed products, WhatsApp enquiries, wishlist and orders." />
-      <div className={a.toolbar}>
-        <input className={a.input} placeholder="Search name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 260 }} />
+      <div className={a.filters}>
+        <SearchInput placeholder="Search name, email or phone" value={q} onChange={setQ} />
+        {rows && <span className={`${a.muted} ${a.filterEnd}`}>{rows.length} customer{rows.length === 1 ? '' : 's'}</span>}
       </div>
       <div className={a.tableWrap}>
         {rows === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : rows.length === 0 ? (
-          <p className={a.empty}>No customers found.</p>
+          <EmptyState icon="users" title={q ? 'No customers match' : 'No customers yet'} text={q ? 'Try a different name, email or phone.' : 'Customers appear here when they create an account.'} />
         ) : (
           <table className={a.table}>
             <thead>
@@ -59,11 +61,16 @@ export default function AdminCustomersPage() {
               {rows.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <Link href={`/admin/customers/${c.id}`} className={a.link}>
-                      {c.name || '—'}
-                    </Link>
-                    <div className={a.muted}>
-                      {c.email} {c.emailVerified && '✓'}
+                    <div className={a.person}>
+                      <Avatar name={c.name || c.email} />
+                      <div>
+                        <Link href={`/admin/customers/${c.id}`} className={a.link}>
+                          {c.name || c.email}
+                        </Link>
+                        <div className={a.muted}>
+                          {c.email} {c.emailVerified && <span title="Email verified" style={{ color: '#1d5235' }}>✓</span>}
+                        </div>
+                      </div>
                     </div>
                   </td>
                   <td>{c.phone || <span className={a.muted}>—</span>}</td>
@@ -76,7 +83,7 @@ export default function AdminCustomersPage() {
                     {c._count.productViews} viewed · {c._count.enquiries} enquiries · {c._count.wishlistItems} wishlisted
                   </td>
                   <td>{c.orders}</td>
-                  <td>{kd(c.spentKWD)}</td>
+                  <td><strong>{kd(c.spentKWD)}</strong></td>
                   <td>
                     <span className={`${a.chip} ${c.role === 'ADMIN' ? a.chipGold : ''}`}>{c.role}</span>
                   </td>

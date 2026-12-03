@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, kd, useAdminApi } from '@/components/admin/ui';
+import { PageHeader, SearchInput, Switch, Tabs, kd, useAdminApi } from '@/components/admin/ui';
+import { EmptyState, Loading } from '@/components/admin/blocks';
 import { useAdminToast } from '@/components/admin/AdminShell';
 
 interface Row {
@@ -60,20 +61,35 @@ export default function AdminProductsPage() {
           </Link>
         }
       />
-      <div className={a.toolbar}>
-        <input className={a.input} placeholder="Search name, slug or SKU…" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 260 }} />
-        <select className={a.select} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All products</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-          <option value="low-stock">Low stock (≤ 5)</option>
-        </select>
+      <div className={a.filters}>
+        <SearchInput placeholder="Search name, slug or SKU…" value={q} onChange={setQ} />
+        <div className={a.filterEnd}>
+          <Tabs
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: '', label: 'All' },
+              { value: 'active', label: 'Active' },
+              { value: 'inactive', label: 'Hidden' },
+              { value: 'low-stock', label: 'Low stock' },
+            ]}
+          />
+        </div>
       </div>
       <div className={a.tableWrap}>
         {rows === null ? (
-          <div className="spinner" />
+          <Loading />
         ) : rows.length === 0 ? (
-          <p className={a.empty}>No products found.</p>
+          <EmptyState
+            icon="box"
+            title="No products found"
+            text={q || status ? 'Try a different search or filter.' : 'Add your first product to start selling.'}
+            action={
+              <Link href="/admin/products/new" className={a.btnGold}>
+                + New product
+              </Link>
+            }
+          />
         ) : (
           <table className={a.table}>
             <thead>
@@ -104,8 +120,8 @@ export default function AdminProductsPage() {
                       {r.nameAr}
                     </div>
                   </td>
-                  <td>{r.collection ?? <span className={a.muted}>—</span>}</td>
-                  <td>{kd(r.priceFromKWD)}</td>
+                  <td>{r.collection ? <span className={a.chip}>{r.collection}</span> : <span className={a.muted}>—</span>}</td>
+                  <td><strong>{kd(r.priceFromKWD)}</strong></td>
                   <td>
                     {r.variants.map((v) => (
                       <div key={v.label} className={a.muted}>
@@ -116,9 +132,7 @@ export default function AdminProductsPage() {
                   <td>{r.soldCount}</td>
                   {(['isActive', 'isFeatured', 'isRecommended'] as const).map((k) => (
                     <td key={k}>
-                      <label className={a.check}>
-                        <input type="checkbox" checked={r[k]} onChange={() => toggle(r, k)} aria-label={`${k} ${r.nameEn}`} />
-                      </label>
+                      <Switch checked={r[k]} onChange={() => toggle(r, k)} ariaLabel={`${k.replace('is', '')} — ${r.nameEn}`} />
                     </td>
                   ))}
                 </tr>
