@@ -6,6 +6,7 @@ import { PageHeader, StatusChip, Switch, useAdminApi } from '@/components/admin/
 import { Avatar, Loading } from '@/components/admin/blocks';
 import { Icon } from '@/components/admin/icons';
 import Dropdown from '@/components/Dropdown';
+import { ORDER_STATUSES, niceStatus, useNotifyPreference, useOrderStatusSaver } from '@/components/admin/OrderStatusControls';
 import { useAdminToast } from '@/components/admin/AdminShell';
 import { formatMoney } from '@/lib/money';
 import { getCountry } from '@/lib/countries';
@@ -20,7 +21,8 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
   const [order, setOrder] = useState<AdminOrder | null>(null);
   const [orderStatus, setOrderStatus] = useState('');
   const [note, setNote] = useState('');
-  const [notify, setNotify] = useState(true);
+  const [notify, setNotify] = useNotifyPreference();
+  const saveStatus = useOrderStatusSaver();
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -140,21 +142,27 @@ export default function AdminOrderPage({ params }: { params: Promise<{ id: strin
                 className={a.select}
                 ariaLabel="Fulfilment status"
                 value={orderStatus}
-                onChange={setOrderStatus}
-                options={['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((s) => ({ value: s, label: s.charAt(0) + s.slice(1).toLowerCase() }))}
+                disabled={busy}
+                onChange={async (v) => {
+                  setOrderStatus(v);
+                  setBusy(true);
+                  const res = await saveStatus(order, { orderStatus: v }, { notify, note });
+                  setBusy(false);
+                  if (res) {
+                    setNote('');
+                    void load();
+                  } else setOrderStatus(order.orderStatus);
+                }}
+                options={ORDER_STATUSES.map((s) => ({ value: s, label: niceStatus(s) }))}
               />
+              <span className={a.help}>{busy ? 'Saving…' : 'Saves as soon as you choose.'}</span>
             </div>
-            <div className={a.field} style={{ marginTop: 10 }}>
-              <span className={a.label}>Note (optional — included in the customer email)</span>
-              <textarea className={a.textarea} style={{ minHeight: 60 }} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="e.g. Tracking number 123…" />
+            <div className={a.field} style={{ marginTop: 12 }}>
+              <span className={a.label}>Note for the next change (optional)</span>
+              <textarea className={a.textarea} style={{ minHeight: 60 }} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="e.g. Tracking number 123… — write it before changing the status" />
             </div>
             <div style={{ marginTop: 14 }}>
-              <Switch checked={notify} onChange={setNotify} label="Email the customer about this change" />
-            </div>
-            <div className={a.formActions} style={{ justifyContent: 'flex-start' }}>
-              <button className={a.btnGold} disabled={busy || orderStatus === order.orderStatus} onClick={() => update({ orderStatus }, 'Order status updated')}>
-                Update status
-              </button>
+              <Switch checked={notify} onChange={setNotify} label="Email the customer about status changes" />
             </div>
             <hr className={a.divider} />
             <div className={a.toolbar} style={{ marginBottom: 0 }}>

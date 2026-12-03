@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import styles from './Dropdown.module.css';
 
 export interface DropdownOption {
@@ -43,6 +43,7 @@ export default function Dropdown({
 }) {
   const [open, setOpen] = useState(false);
   const [up, setUp] = useState(false);
+  const [pos, setPos] = useState<CSSProperties>({});
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -58,11 +59,21 @@ export default function Dropdown({
     const onDown = (e: MouseEvent | TouchEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
+    // The menu is position: fixed (so tables/modals with overflow can't clip it),
+    // so close it when the page scrolls or resizes underneath it.
+    const onScroll = (e: Event) => {
+      if (!listRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onResize = () => setOpen(false);
     document.addEventListener('mousedown', onDown);
     document.addEventListener('touchstart', onDown);
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', onResize);
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('touchstart', onDown);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onResize);
     };
   }, [open]);
 
@@ -78,7 +89,16 @@ export default function Dropdown({
     const r = buttonRef.current?.getBoundingClientRect();
     if (r) {
       const below = window.innerHeight - r.bottom;
-      setUp(below < 300 && r.top > below);
+      const flip = below < 300 && r.top > below;
+      const rtl = getComputedStyle(buttonRef.current!).direction === 'rtl';
+      setUp(flip);
+      setPos({
+        position: 'fixed',
+        minWidth: r.width,
+        maxHeight: Math.max(160, Math.min(300, (flip ? r.top : below) - 16)),
+        ...(flip ? { top: 'auto', bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6, bottom: 'auto' }),
+        ...(rtl ? { right: window.innerWidth - r.right, left: 'auto' } : { left: r.left, right: 'auto' }),
+      });
     }
     setActive(Math.max(0, selectedIndex));
     setOpen(true);
@@ -171,7 +191,7 @@ export default function Dropdown({
       )}
 
       {open && (
-        <ul ref={listRef} id={listId} role="listbox" aria-activedescendant={`${listId}-${active}`} className={`${styles.menu} ${up ? styles.menuUp : ''}`}>
+        <ul ref={listRef} id={listId} role="listbox" aria-activedescendant={`${listId}-${active}`} className={`${styles.menu} ${up ? styles.menuUp : ''}`} style={pos}>
           {options.map((o, i) => (
             <li
               key={o.value}

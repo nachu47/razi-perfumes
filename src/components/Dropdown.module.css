@@ -68,7 +68,7 @@
   position: absolute;
   top: calc(100% + 6px);
   inset-inline-start: 0;
-  z-index: 400;
+  z-index: 2000;
   min-width: 100%;
   max-width: min(360px, 90vw);
   max-height: 300px;

@@ -5,6 +5,21 @@ import { formatMoney } from '@/lib/money';
 import { getCountry } from '@/lib/countries';
 import type { OrderDTO } from '@/lib/order-dto';
 
+/**
+ * The customer's view of the order history. Admins sometimes correct a status
+ * (e.g. Delivered → Cancelled → Pending → … → Delivered); the full log stays in
+ * the admin panel, but the customer only sees the current run of progress:
+ * events from the latest "Pending" onwards, keeping the last of any repeats.
+ */
+function customerTimeline<T extends { status: string }>(events: T[]): T[] {
+  let start = 0;
+  events.forEach((e, i) => {
+    if (e.status === 'PENDING') start = i;
+  });
+  const run = events.slice(start);
+  return run.filter((e, i) => !run.slice(i + 1).some((later) => later.status === e.status));
+}
+
 export function statusChipClass(status: string): string {
   if (['DELIVERED', 'PAID', 'CONFIRMED', 'SHIPPED'].includes(status)) return s.chipGreen;
   if (['CANCELLED', 'FAILED', 'REFUNDED'].includes(status)) return s.chipRed;
@@ -61,7 +76,7 @@ export default async function OrderDetails({ order }: { order: OrderDTO }) {
           <section>
             <h2 className={s.sectionTitle}>{t('order.tracking')}</h2>
             <ol className={s.timeline}>
-              {order.events.map((e, i) => (
+              {customerTimeline(order.events).map((e, i) => (
                 <li key={i}>
                   <strong>{statusLabel(e.status)}</strong>
                   <span className={s.muted}> · {dateFmt(e.createdAt)}</span>

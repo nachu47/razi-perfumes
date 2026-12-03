@@ -59,13 +59,18 @@ export default async function CategorySection({ collections, highlights = [] }: 
       </CategoryCarousel>
 
       {highlights.length > 0 && (
-        <div className={styles.highlights}>
+        // Same card design as the collections above (Best Sellers / New Arrivals)
+        <div className={styles.highlightGrid}>
           {highlights.map((h) => (
-            <Link key={h.key} href={h.href} className={styles.circle}>
-              <span className={styles.circleImage}>
-                {h.image && <Image src={h.image} alt="" width={240} height={240} sizes="140px" />}
-              </span>
-              <span className={styles.circleLabel}>{t(`home.${h.key}`)}</span>
+            <Link key={h.key} href={h.href} className={styles.card}>
+              <div className={styles.imageWrap}>
+                {h.image && <Image src={h.image} alt={t(`home.${h.key}`)} width={800} height={800} sizes="(max-width: 768px) 50vw, 25vw" className={styles.image} />}
+                <div className={styles.overlay} />
+              </div>
+              <div className={styles.content}>
+                <h3 className={styles.name}>{t(`home.${h.key}`)}</h3>
+                <span className={styles.explore}>{t('common.discover')}</span>
+              </div>
             </Link>
           ))}
         </div>

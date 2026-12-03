@@ -127,53 +127,12 @@
   display: none;
 }
 
-/* Best Sellers / New Arrivals circles */
-.highlights {
+/* Best Sellers / New Arrivals — same cards as the collections, on their own row */
+.highlightGrid {
   display: flex;
   justify-content: center;
-  gap: 64px;
-  margin-top: 64px;
-}
-.circle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-.circleImage {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: var(--ivory);
-  border: 1px solid var(--gold);
-  box-shadow: 0 0 0 5px var(--cream), 0 0 0 6px rgba(203, 166, 0, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-.circleImage img {
-  /* Fill the whole circle: product photos are often wide banners, which looked
-     like a small rectangle floating inside the ring when letterboxed. */
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--transition);
-}
-.circle:hover .circleImage img {
-  transform: scale(1.06);
-}
-.circle:hover .circleImage {
-  transform: translateY(-4px);
-  box-shadow: 0 0 0 5px var(--cream), 0 0 0 6px var(--gold), 0 14px 30px rgba(18, 15, 13, 0.12);
-}
-.circleLabel {
-  font-family: var(--font-heading);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--dark);
+  gap: 30px;
+  margin-top: 30px;
 }
 
 @media (max-width: 1024px) {
@@ -275,17 +234,11 @@
   :global([dir='rtl']) .arrow svg {
     transform: scaleX(-1);
   }
-  .highlights {
-    gap: 36px;
-    margin-top: 40px;
-  }
-  .circleImage {
-    width: 104px;
-    height: 104px;
-  }
-  .circleLabel {
-    font-size: 10px;
-    letter-spacing: 0.15em;
+  .highlightGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 22px;
   }
 }
 

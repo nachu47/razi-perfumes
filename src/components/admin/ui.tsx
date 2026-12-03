@@ -66,15 +66,18 @@ export function Switch({ checked, onChange, label, ariaLabel }: { checked: boole
   );
 }
 
-export function StatusChip({ status }: { status: string }) {
-  const cls = ['DELIVERED', 'PAID', 'CONFIRMED', 'ACTIVE', 'APPROVED'].includes(status)
+export function statusChipClass(status: string) {
+  return ['DELIVERED', 'PAID', 'CONFIRMED', 'ACTIVE', 'APPROVED'].includes(status)
     ? a.chipGreen
     : ['CANCELLED', 'FAILED', 'REFUNDED', 'INACTIVE'].includes(status)
       ? a.chipRed
       : ['SHIPPED', 'PROCESSING'].includes(status)
         ? a.chipBlue
         : a.chipGold;
-  return <span className={`${a.chip} ${cls}`}>{status.replace(/_/g, ' ')}</span>;
+}
+
+export function StatusChip({ status }: { status: string }) {
+  return <span className={`${a.chip} ${statusChipClass(status)}`}>{status.replace(/_/g, ' ')}</span>;
 }
 
 export function kd(n: number) {
