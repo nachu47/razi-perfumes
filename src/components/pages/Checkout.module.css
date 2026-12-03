@@ -66,7 +66,6 @@
   gap: 14px;
   padding: 16px 18px;
   border: 1px solid #efdfae;
-  border-inline-start: 4px solid var(--gold);
   border-radius: 12px;
   background: #fdf8e8;
   color: #4d3f00;
@@ -99,7 +98,6 @@
 }
 .noticeError {
   border-color: #f0c9c3;
-  border-inline-start-color: #c0392b;
   background: #fdf1ef;
   color: #7b241c;
 }

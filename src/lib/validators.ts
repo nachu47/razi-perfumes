@@ -30,7 +30,14 @@ export const profileSchema = z.object({
   phone: phoneSchema.optional().or(z.literal('')),
 });
 
-const opt = (max: number) => z.string().trim().max(max).optional().or(z.literal('')).transform((v) => v || undefined);
+// Optional text: accepts a string, '', undefined or null (saved DB rows use null for empty columns).
+const opt = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((v) => v || undefined);
 
 export const addressSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(100),

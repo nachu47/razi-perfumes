@@ -133,6 +133,12 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
+/** Saved addresses come from the database with null for empty columns; the form wants strings. */
+function fromSaved(a: Address, fallbackCountry: CountryCode): Address {
+  const clean = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v ?? ''])) as unknown as Address;
+  return { ...emptyAddress(fallbackCountry), ...clean, country: a.country || fallbackCountry };
+}
+
 export function errorsFromDetails(err: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   if (err instanceof ClientApiError && Array.isArray(err.details)) {
@@ -180,7 +186,7 @@ export default function CheckoutView() {
         const def = list.find((a) => a.isDefault) ?? list[0];
         if (def?.id) {
           setSelected(def.id);
-          setAddress({ ...emptyAddress(country.code), ...def });
+          setAddress(fromSaved(def, country.code));
         }
       })
       .catch(() => {});
@@ -209,7 +215,7 @@ export default function CheckoutView() {
     setSelected(id);
     setEditingSaved(false);
     const a = addresses.find((x) => x.id === id);
-    setAddress(a ? { ...emptyAddress(country.code), ...a } : { ...emptyAddress(address.country), fullName: address.fullName, phone: address.phone });
+    setAddress(a ? fromSaved(a, country.code) : { ...emptyAddress(address.country), fullName: address.fullName, phone: address.phone });
   };
 
   const applyCoupon = (e: FormEvent) => {
@@ -272,7 +278,19 @@ export default function CheckoutView() {
     setFormError('');
     setPlacing(true);
     try {
-      const { id: _id, isDefault: _d, ...addr } = address;
+      const addr = {
+        fullName: address.fullName,
+        phone: address.phone,
+        country: address.country,
+        city: address.city,
+        area: address.area,
+        block: address.block || undefined,
+        street: address.street,
+        building: address.building,
+        floor: address.floor || undefined,
+        apartment: address.apartment || undefined,
+        notes: address.notes || undefined,
+      };
       const res = await api<{ redirectUrl: string }>('/api/checkout', {
         body: {
           email,
@@ -288,10 +306,26 @@ export default function CheckoutView() {
       if (!buyNow) void refreshCart();
       window.location.assign(res.redirectUrl);
     } catch (err) {
-      setErrors(errorsFromDetails(err));
-      setFormError(err instanceof Error ? err.message : t('common.genericError'));
+      const fieldErrors = errorsFromDetails(err);
+      const keys = Object.keys(fieldErrors);
+      setErrors(fieldErrors);
       setPlacing(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (keys.length) {
+        // Field problems: highlight them (opening a saved address for editing if needed)
+        // instead of showing the server's generic message.
+        setFormError('');
+        setShowFix(true);
+        if (selected !== 'new' && keys.some((k) => k.startsWith('address.'))) setEditingSaved(true);
+        toast(t('checkout.fixFields', { count: keys.length }), 'error');
+        setTimeout(() => {
+          const el = document.getElementById(fieldId(keys[0]!));
+          (el ?? document.querySelector('form'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el?.focus({ preventScroll: true });
+        }, 60);
+      } else {
+        setFormError(err instanceof Error ? err.message : t('common.genericError'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   };
 
