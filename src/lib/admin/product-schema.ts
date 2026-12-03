@@ -15,7 +15,8 @@ export const variantInput = z.object({
 export const productInput = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug: lowercase letters, numbers and dashes').max(120),
   nameEn: z.string().trim().min(1, 'English name is required').max(200),
-  nameAr: z.string().trim().min(1, 'Arabic name is required').max(200),
+  // Arabic is optional: an empty Arabic name falls back to the English one (column is NOT NULL)
+  nameAr: z.string().trim().max(200).optional().default(''),
   descriptionEn: optText(5000),
   descriptionAr: optText(5000),
   notesTop: optText(300),
@@ -34,6 +35,6 @@ export const productInput = z.object({
   isRecommended: z.boolean().default(false),
   isActive: z.boolean().default(true),
   variants: z.array(variantInput).min(1, 'Add at least one size / variant').max(20),
-});
+}).transform((d) => ({ ...d, nameAr: d.nameAr || d.nameEn }));
 
 export type ProductInput = z.infer<typeof productInput>;

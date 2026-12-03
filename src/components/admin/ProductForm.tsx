@@ -147,7 +147,7 @@ export default function ProductForm({ id }: { id?: string }) {
         <div className={a.panelTitle}>Basics</div>
         <div className={a.form}>
           {field('Name (English) *', <input className={a.input} required value={p.nameEn} onChange={(e) => setP({ ...p, nameEn: e.target.value, slug: slugTouched ? p.slug : slugify(e.target.value) })} />)}
-          {field('Name (Arabic) *', <input className={a.input} required dir="rtl" {...text('nameAr')} />)}
+          {field('Name (Arabic)', <input className={a.input} dir="rtl" placeholder="Optional" {...text('nameAr')} />, { help: 'Optional — the English name is used if empty.' })}
           {field('URL slug *', <input className={a.input} required value={p.slug} onChange={(e) => { setSlugTouched(true); set('slug', slugify(e.target.value)); }} />, { help: `/product/${p.slug || '…'}` })}
           {field(
             'Collection',
