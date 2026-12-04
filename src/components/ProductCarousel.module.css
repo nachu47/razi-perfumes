@@ -309,8 +309,9 @@
 }
 
 @media (max-width: 480px) {
+  /* Two cards per view on small phones too (matches the shop grid) */
   .card {
-    flex: 0 0 78%;
+    flex: 0 0 calc(50% - 6px);
   }
 }
 
