@@ -126,7 +126,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: [
       { name: 'imageDesktop', label: 'Image (desktop)', type: 'image', required: true },
       { name: 'imageMobile', label: 'Image (mobile, optional)', type: 'image' },
-      { name: 'titleEn', label: 'Title (English)', type: 'text', required: true },
+      { name: 'titleEn', label: 'Title (English, optional)', type: 'text' },
       { name: 'titleAr', label: 'Title (Arabic, optional)', type: 'text', dir: 'rtl' },
       { name: 'taglineEn', label: 'Tagline (English)', type: 'text' },
       { name: 'taglineAr', label: 'Tagline (Arabic, optional)', type: 'text', dir: 'rtl' },

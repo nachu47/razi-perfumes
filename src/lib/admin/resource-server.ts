@@ -89,6 +89,8 @@ export function normalise(def: ResourceDef, data: Record<string, unknown>) {
     const v = data[f.name];
     if ((v === undefined || v === null || v === '') && typeof en === 'string' && en.trim()) data[f.name] = en;
   }
+  // Hero slide titles are optional, but the columns are NOT NULL: store a blank as ''.
+  if (def.key === 'hero-slides') for (const k of ['titleEn', 'titleAr']) if (data[k] === null) data[k] = '';
   if (def.key === 'coupons' && typeof data.code === 'string') data.code = data.code.toUpperCase().replace(/\s+/g, '');
   if (def.key === 'coupons' && data.minOrder === null) data.minOrder = 0;
   if (def.key === 'coupons' && data.type === 'PERCENT' && Number(data.value) > 100) throw new ApiError(400, 'A percent coupon cannot exceed 100%.');

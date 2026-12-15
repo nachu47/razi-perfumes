@@ -64,10 +64,12 @@ export default function HeroSlider({ slides }: { slides: HeroSlideDTO[] }) {
       <div className={`${styles.contentWrapper} ${animating ? styles.contentOut : styles.contentIn}`}>
         <div className={styles.textBlock}>
           {tagline && <span className={styles.subtitle}>{locale === 'ar' ? tagline : tagline.toUpperCase()}</span>}
-          <h2 className={styles.titleAr} lang="ar" dir="rtl">
-            {slide.titleAr}
-          </h2>
-          <h1 className={styles.titleEn}>{slide.titleEn}</h1>
+          {slide.titleAr && (
+            <h2 className={styles.titleAr} lang="ar" dir="rtl">
+              {slide.titleAr}
+            </h2>
+          )}
+          {slide.titleEn && <h1 className={styles.titleEn}>{slide.titleEn}</h1>}
           <div className={styles.ctaWrapper}>
             <Link href={slide.link || '/shop'} className={styles.cta}>
               {t('common.discover')}
