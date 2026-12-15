@@ -167,6 +167,14 @@
 }
 
 @media (max-width: 768px) {
+  /* Keep text and the button in the lower band so they don't sit over the product in the photo */
+  .hero {
+    align-items: flex-end;
+    padding-bottom: 72px;
+  }
+  .titleEn {
+    font-size: clamp(30px, 9vw, 44px);
+  }
   .subtitle {
     margin-bottom: 16px;
     letter-spacing: 0.25em;

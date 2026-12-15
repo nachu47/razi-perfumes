@@ -173,7 +173,7 @@
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 7px;
+  font-size: 10px;
   color: var(--mid-gray);
   pointer-events: none;
 }
@@ -244,8 +244,26 @@
     cursor: pointer;
   }
   
+  /* Tappable footer links on phones (at least 44px tall) */
+  .linkList {
+    gap: 0;
+  }
+  .linkList a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .accordionHeader {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .accordionContentOpen {
+    max-height: 480px;
+  }
+
   .chevron {
-    font-size: 8px;
+    font-size: 11px;
     color: var(--mid-gray);
     transition: transform var(--transition);
   }

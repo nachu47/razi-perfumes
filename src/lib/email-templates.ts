@@ -158,7 +158,7 @@ export function reminderEmail(r: {
   message: string;
   products: { name: string; image: string | null; slug: string; label?: string }[];
 }) {
-  const subject = r.kind === 'CART' ? 'Your cart is waiting for you' : 'Still thinking about it?';
+  const subject = r.kind === 'CART' ? 'Your basket is waiting for you' : 'Still thinking about it?';
   // Strip the raw link from the text: the email has a proper button instead.
   const text = r.message.replace(/\s*https?:\/\/\S+/g, '').trim();
   const paragraphs = text

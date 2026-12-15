@@ -163,8 +163,20 @@
   .shopLabel {
     display: none;
   }
+  /* 44x44 tap areas; icons stay where they were (same 44px spacing, edges pulled back) */
+  .shopBtn {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    margin-inline-start: -12px;
+  }
   .right {
-    gap: 12px;
+    gap: 0;
+    margin-inline-end: -6px;
+  }
+  .iconBtn {
+    min-width: 44px;
+    min-height: 44px;
   }
   .hideOnMobile {
     display: none !important;

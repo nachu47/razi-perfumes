@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.15em;
   color: var(--mid-gray);
   margin-bottom: 40px;
@@ -112,7 +112,7 @@
 }
 .label {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.15em;
   color: var(--mid-gray);

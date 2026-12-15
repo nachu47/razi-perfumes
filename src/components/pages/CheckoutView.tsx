@@ -422,7 +422,10 @@ export default function CheckoutView() {
                     className={`${s.input} ${errors.phone ? ck.inputError : ''}`}
                     value={phone}
                     onChange={(e) => {
-                      setPhone(e.target.value);
+                      const next = e.target.value;
+                      // Fill the shipping phone too, unless the customer typed a different one there
+                      setAddress((a) => (!a.phone || a.phone === phone ? { ...a, phone: next } : a));
+                      setPhone(next);
                       clearError('phone');
                     }}
                     autoComplete="tel"

@@ -145,9 +145,14 @@
   padding: 14px 2px 0;
 }
 .name {
+  /* Up to two lines, always two lines tall so cards in a row stay aligned */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  min-height: calc(2em * 1.35);
   font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 600;

@@ -175,45 +175,7 @@ export default function ProductDetail({ product, whatsappEnabled = false }: { pr
             </div>
           )}
 
-          <p className={styles.description}>{pick(locale, product.descriptionEn, product.descriptionAr)}</p>
-
-          <div className={styles.tabsContainer}>
-            <div className={styles.tabsHeaders} role="tablist">
-              <button role="tab" aria-selected={activeTab === 'notes'} className={`${styles.tabHeader} ${activeTab === 'notes' ? styles.activeTab : ''}`} onClick={() => setActiveTab('notes')}>
-                {t('product.fragranceNotes')}
-              </button>
-              <button role="tab" aria-selected={activeTab === 'ingredients'} className={`${styles.tabHeader} ${activeTab === 'ingredients' ? styles.activeTab : ''}`} onClick={() => setActiveTab('ingredients')}>
-                {t('product.ingredients')}
-              </button>
-            </div>
-            <div className={styles.tabBody} role="tabpanel">
-              {activeTab === 'notes' ? (
-                <div className={styles.notesList}>
-                  {notes.top && (
-                    <div className={styles.noteItem}>
-                      <strong className={styles.noteLabel}>{t('product.topNotes')}</strong>
-                      <span className={styles.noteValue}>{notes.top}</span>
-                    </div>
-                  )}
-                  {notes.heart && (
-                    <div className={styles.noteItem}>
-                      <strong className={styles.noteLabel}>{t('product.heartNotes')}</strong>
-                      <span className={styles.noteValue}>{notes.heart}</span>
-                    </div>
-                  )}
-                  {notes.base && (
-                    <div className={styles.noteItem}>
-                      <strong className={styles.noteLabel}>{t('product.baseNotes')}</strong>
-                      <span className={styles.noteValue}>{notes.base}</span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p className={styles.ingredients}>{pick(locale, product.ingredientsEn, product.ingredientsAr)}</p>
-              )}
-            </div>
-          </div>
-
+          {/* Quantity and buttons sit before the long description so Add to basket is visible on phones */}
           <div className={styles.actionsBlock}>
             <div className={styles.qtyLabel}>{t('common.quantity')}</div>
             <div className={styles.qtyRow}>
@@ -257,6 +219,45 @@ export default function ProductDetail({ product, whatsappEnabled = false }: { pr
                 {t('product.enquire')}
               </button>
             )}
+          </div>
+
+          <p className={styles.description}>{pick(locale, product.descriptionEn, product.descriptionAr)}</p>
+
+          <div className={styles.tabsContainer}>
+            <div className={styles.tabsHeaders} role="tablist">
+              <button role="tab" aria-selected={activeTab === 'notes'} className={`${styles.tabHeader} ${activeTab === 'notes' ? styles.activeTab : ''}`} onClick={() => setActiveTab('notes')}>
+                {t('product.fragranceNotes')}
+              </button>
+              <button role="tab" aria-selected={activeTab === 'ingredients'} className={`${styles.tabHeader} ${activeTab === 'ingredients' ? styles.activeTab : ''}`} onClick={() => setActiveTab('ingredients')}>
+                {t('product.ingredients')}
+              </button>
+            </div>
+            <div className={styles.tabBody} role="tabpanel">
+              {activeTab === 'notes' ? (
+                <div className={styles.notesList}>
+                  {notes.top && (
+                    <div className={styles.noteItem}>
+                      <strong className={styles.noteLabel}>{t('product.topNotes')}</strong>
+                      <span className={styles.noteValue}>{notes.top}</span>
+                    </div>
+                  )}
+                  {notes.heart && (
+                    <div className={styles.noteItem}>
+                      <strong className={styles.noteLabel}>{t('product.heartNotes')}</strong>
+                      <span className={styles.noteValue}>{notes.heart}</span>
+                    </div>
+                  )}
+                  {notes.base && (
+                    <div className={styles.noteItem}>
+                      <strong className={styles.noteLabel}>{t('product.baseNotes')}</strong>
+                      <span className={styles.noteValue}>{notes.base}</span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className={styles.ingredients}>{pick(locale, product.ingredientsEn, product.ingredientsAr)}</p>
+              )}
+            </div>
           </div>
         </div>
       </div>

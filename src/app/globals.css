@@ -309,6 +309,20 @@ img {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Phones: show toasts at the top so they never cover the basket drawer's checkout button */
+@media (max-width: 768px) {
+  .toast-stack {
+    bottom: auto;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+  .toast {
+    animation-name: toastInTop;
+  }
+}
+@keyframes toastInTop {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* ───────── Shared helpers ───────── */
 .visually-hidden {
@@ -341,4 +355,13 @@ img {
 /* Splash already shown this session (set by an inline script before paint) */
 html[data-splash-seen] .pre-home-overlay {
   display: none;
+}
+
+/* iPhone Safari zooms into any focused field under 16px: keep form text at 16px on phones. */
+@media (max-width: 768px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
