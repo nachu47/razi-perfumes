@@ -84,6 +84,42 @@ export function kd(n: number) {
   return `${n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} KD`;
 }
 
+// The live server rejects request bodies over ~4.5 MB before they reach our code.
+const UPLOAD_LIMIT = 4 * 1024 * 1024;
+const SHRINK_ABOVE = 1.5 * 1024 * 1024;
+const MAX_SIDE = 2560;
+
+/**
+ * Downsizes and re-encodes a large image in the browser (WebP, alpha kept) so it
+ * fits under the upload limit. Small files are returned untouched.
+ */
+async function shrinkImage(file: File): Promise<File> {
+  if (file.size <= SHRINK_ABOVE) return file;
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return file; // the browser can't decode it; let the server decide
+  }
+  let scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  let quality = 0.86;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', quality));
+    if (blob && blob.type === 'image/webp' && blob.size <= UPLOAD_LIMIT) {
+      bitmap.close();
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+    }
+    quality = Math.max(0.6, quality - 0.08);
+    scale *= 0.85;
+  }
+  bitmap.close();
+  return file;
+}
+
 /** Upload one or more images to /api/admin/upload and report their URLs. */
 export function ImageUploader({ onUploaded, folder = 'products', multiple = true, label = '+ Upload image' }: { onUploaded: (urls: string[]) => void; folder?: string; multiple?: boolean; label?: string }) {
   const toast = useAdminToast();
@@ -93,10 +129,10 @@ export function ImageUploader({ onUploaded, folder = 'products', multiple = true
     if (!files?.length) return;
     setBusy(true);
     const urls: string[] = [];
-    for (const file of Array.from(files)) {
-      // The live server rejects uploads over ~4.5 MB before they reach our code.
-      if (file.size > 4.4 * 1024 * 1024) {
-        toast(`${file.name} is too large (max 4 MB) — please compress it first`, 'error');
+    for (const original of Array.from(files)) {
+      const file = await shrinkImage(original);
+      if (file.size > UPLOAD_LIMIT) {
+        toast(`${original.name} is too large to upload (max 4 MB) — please compress it first`, 'error');
         continue;
       }
       const fd = new FormData();
