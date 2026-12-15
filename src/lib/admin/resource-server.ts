@@ -48,6 +48,7 @@ function fieldSchema(f: FieldDef): z.ZodTypeAny {
       break;
     case 'image':
     case 'url':
+    case 'link':
       s = z
         .string()
         .trim()

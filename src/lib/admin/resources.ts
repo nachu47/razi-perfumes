@@ -3,7 +3,7 @@
 // field definitions, and the generic admin UI renders forms + tables from them.
 import { COUNTRIES } from '../countries';
 
-export type FieldType = 'text' | 'textarea' | 'longtext' | 'int' | 'decimal' | 'bool' | 'select' | 'datetime' | 'image' | 'slug' | 'url';
+export type FieldType = 'text' | 'textarea' | 'longtext' | 'int' | 'decimal' | 'bool' | 'select' | 'datetime' | 'image' | 'slug' | 'url' | 'link';
 
 export interface FieldDef {
   name: string;
@@ -130,7 +130,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       { name: 'titleAr', label: 'Title (Arabic, optional)', type: 'text', dir: 'rtl' },
       { name: 'taglineEn', label: 'Tagline (English)', type: 'text' },
       { name: 'taglineAr', label: 'Tagline (Arabic, optional)', type: 'text', dir: 'rtl' },
-      { name: 'link', label: 'Button link', type: 'url', required: true, help: 'e.g. /shop or /product/beyond-me' },
+      { name: 'link', label: 'Button link', type: 'link', required: true, help: 'Click and type to search products, collections and pages' },
       { name: 'sortOrder', label: 'Sort order', type: 'int' },
       { name: 'isActive', label: 'Active', type: 'bool' },
     ],

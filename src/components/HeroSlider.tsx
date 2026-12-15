@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -69,7 +69,12 @@ export default function HeroSlider({ slides }: { slides: HeroSlideDTO[] }) {
               {slide.titleAr}
             </h2>
           )}
-          {slide.titleEn && <h1 className={styles.titleEn}>{slide.titleEn}</h1>}
+          {slide.titleEn ? (
+            <h1 className={styles.titleEn}>{slide.titleEn}</h1>
+          ) : (
+            // The page always needs one H1 (SEO and screen readers), even when the slide has no title.
+            <h1 className="visually-hidden">{t('home.heroFallbackTitle')}</h1>
+          )}
           <div className={styles.ctaWrapper}>
             <Link href={slide.link || '/shop'} className={styles.cta}>
               {t('common.discover')}

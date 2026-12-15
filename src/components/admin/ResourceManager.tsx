@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import a from './admin.module.css';
-import { ImageField, PageHeader, SearchInput, Switch, useAdminApi } from './ui';
+import { ImageField, LinkField, PageHeader, SearchInput, Switch, useAdminApi } from './ui';
 import { EmptyState, Loading } from './blocks';
 import Dropdown from '../Dropdown';
 import { useAdminToast } from './AdminShell';
@@ -112,6 +112,8 @@ export default function ResourceManager({ resource }: { resource: string }) {
         return <textarea className={`${a.textarea} ${a.long}`} dir={f.dir} value={String(v)} onChange={(e) => set(e.target.value)} required={f.required} />;
       case 'image':
         return <ImageField value={String(v)} onChange={set} folder={resource} />;
+      case 'link':
+        return <LinkField value={String(v)} onChange={set} required={f.required} />;
       case 'datetime':
         return <input className={a.input} type="datetime-local" value={String(v)} onChange={(e) => set(e.target.value)} />;
       case 'int':

@@ -1,5 +1,6 @@
 'use client';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import type { LinkOption } from '@/lib/admin/links';
 import Link from 'next/link';
 import a from './admin.module.css';
 import { useAdminToast } from './AdminShell';
@@ -172,6 +173,147 @@ export function ImageField({ value, onChange, folder }: { value: string; onChang
         <ImageUploader folder={folder} multiple={false} onUploaded={(u) => onChange(u[0])} />
       )}
       <input className={a.input} style={{ flex: 1 }} value={value} onChange={(e) => onChange(e.target.value)} placeholder="…or paste an image URL" />
+    </div>
+  );
+}
+
+let linkCache: Promise<LinkOption[]> | null = null;
+function loadLinks() {
+  linkCache ??= fetch('/api/admin/links')
+    .then((r) => r.json())
+    .then((j) => (j?.ok ? (j.data as LinkOption[]) : []))
+    .catch(() => {
+      linkCache = null;
+      return [];
+    });
+  return linkCache;
+}
+
+/** Storefront link field: type to search pages, collections and products, or paste a URL. */
+export function LinkField({ value, onChange, required, id }: { value: string; onChange: (v: string) => void; required?: boolean; id?: string }) {
+  const [links, setLinks] = useState<LinkOption[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const [active, setActive] = useState(0);
+  const listId = useId();
+
+  const ensure = () => {
+    if (!links) void loadLinks().then(setLinks);
+  };
+  useEffect(() => {
+    if (value) ensure();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const needle = q.trim().toLowerCase();
+  const matches = (links ?? [])
+    .filter((l) => !needle || l.label.toLowerCase().includes(needle) || l.href.toLowerCase().includes(needle))
+    .slice(0, 40);
+  const selected = links?.find((l) => l.href === value);
+  const path = value.split(/[?#]/)[0];
+  const unknown =
+    links && value.startsWith('/') && !selected && !links.some((l) => l.href.split(/[?#]/)[0] === path);
+
+  const pick = (l: LinkOption) => {
+    onChange(l.href);
+    setQ('');
+    setOpen(false);
+  };
+
+  return (
+    <div className={a.linkField}>
+      <input
+        id={id}
+        className={a.input}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        autoComplete="off"
+        value={open ? q : value}
+        placeholder={open ? 'Search products, collections or pages…' : 'Search, or paste a link like /shop'}
+        required={required && !value}
+        onFocus={() => {
+          ensure();
+          setQ('');
+          setActive(0);
+          setOpen(true);
+        }}
+        onBlur={() => {
+          // Typed text that wasn't picked from the list is kept as a custom link.
+          if (q.trim()) onChange(q.trim());
+          setOpen(false);
+        }}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setActive(0);
+        }}
+        onKeyDown={(e) => {
+          if (!open) return;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActive((i) => Math.min(i + 1, matches.length - 1));
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActive((i) => Math.max(i - 1, 0));
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (matches[active]) pick(matches[active]);
+            else if (q.trim()) {
+              onChange(q.trim());
+              setOpen(false);
+            }
+          } else if (e.key === 'Escape') {
+            e.stopPropagation();
+            setQ('');
+            setOpen(false);
+          }
+        }}
+      />
+      {open && (
+        <ul id={listId} role="listbox" className={a.linkList}>
+          {links === null ? (
+            <li className={a.linkEmpty}>Loading…</li>
+          ) : matches.length === 0 ? (
+            <li className={a.linkEmpty}>{q.trim() ? `Nothing found. Press Enter to use “${q.trim()}” as the link.` : 'Nothing to link to yet'}</li>
+          ) : (
+            matches.map((l, i) => (
+              <li
+                key={l.href}
+                role="option"
+                aria-selected={i === active}
+                className={`${a.linkOption} ${i === active ? a.linkOptionActive : ''}`}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pick(l);
+                }}
+                onMouseEnter={() => setActive(i)}
+              >
+                {l.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={l.image} alt="" />
+                ) : (
+                  <span className={a.linkIcon}>
+                    <Icon name={l.group === 'Product' ? 'image' : 'file'} size={14} />
+                  </span>
+                )}
+                <span className={a.linkText}>
+                  <strong>{l.label}</strong>
+                  <small>{l.href}</small>
+                </span>
+                <span className={a.linkGroup}>{l.inactive ? `${l.group} · hidden` : l.group}</span>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+      {!open && selected && (
+        <span className={a.help}>
+          Links to {selected.group.toLowerCase()}: {selected.label}
+          {selected.inactive ? ' (currently hidden from the shop)' : ''}
+        </span>
+      )}
+      {!open && unknown && <span className={a.linkWarn}>No product, collection or page has this address, so visitors may see “page not found”.</span>}
     </div>
   );
 }

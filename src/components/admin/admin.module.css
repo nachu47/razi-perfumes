@@ -1333,3 +1333,85 @@
     inset-inline-start: 60px;
   }
 }
+
+/* ---------- Link picker ---------- */
+.linkField {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.linkList {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hover);
+}
+.linkOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.linkOptionActive {
+  background: var(--cream);
+}
+.linkOption img,
+.linkIcon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--cream);
+  display: grid;
+  place-items: center;
+  color: var(--mid-gray);
+}
+.linkText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.linkText strong,
+.linkText small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linkText strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+}
+.linkText small {
+  font-size: 11px;
+  color: var(--mid-gray);
+}
+.linkGroup {
+  flex: none;
+  font-size: 11px;
+  color: var(--mid-gray);
+}
+.linkEmpty {
+  padding: 10px 8px;
+  font-size: 12px;
+  color: var(--mid-gray);
+}
+.linkWarn {
+  font-size: 12px;
+  color: #b45309;
+}
