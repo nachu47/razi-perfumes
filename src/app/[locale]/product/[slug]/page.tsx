@@ -4,12 +4,17 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import ProductDetail from '@/components/ProductDetail';
 import ProductCarousel from '@/components/ProductCarousel';
 import { getProductBySlug, listProducts } from '@/lib/catalog';
-import { getRates, getVisitorCountry } from '@/lib/currency';
-import { convertFromKWD } from '@/lib/money';
 import { absoluteUrl, langAlternates, pick } from '@/lib/site';
 import { getStoreSettings, whatsappActive } from '@/lib/settings';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+// Cached per product (ISR): rendered on first visit, refreshed every 5 minutes and right
+// after admin edits (catalogue cache tag). Nothing is prerendered at build time.
+export const revalidate = 300;
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -34,14 +39,12 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
 
   const t = await getTranslations('product');
-  const [related, country, rates, settings] = await Promise.all([
+  const [related, settings] = await Promise.all([
     listProducts({ collection: product.collection?.slug, excludeId: product.id, pageSize: 8, sort: 'best-selling' }),
-    getVisitorCountry(),
-    getRates(),
     getStoreSettings(),
   ]);
 
-  // JSON-LD Product schema (offers in the visitor's currency)
+  // JSON-LD Product schema (offers in KWD, the store's base currency, so the page is the same for everyone)
   const name = pick(locale, product.nameEn, product.nameAr);
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -59,8 +62,8 @@ export default async function ProductPage({ params }: Props) {
       '@type': 'Offer',
       sku: v.sku,
       name: `${name} ${v.label}`,
-      price: convertFromKWD(v.priceKWD, country.currency, rates),
-      priceCurrency: country.currency,
+      price: v.priceKWD.toFixed(3),
+      priceCurrency: 'KWD',
       availability: v.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       url: absoluteUrl(`/product/${product.slug}`, locale),
     })),

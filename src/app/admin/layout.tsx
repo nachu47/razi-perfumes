@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import AdminShell from '@/components/admin/AdminShell';
 import TableLabels from '@/components/admin/TableLabels';
 import '../globals.css';
+import '@/styles/admin-tables.css';
 
 export const metadata: Metadata = { title: { default: 'Admin', template: '%s · Razi Admin' }, robots: { index: false, follow: false } };
 

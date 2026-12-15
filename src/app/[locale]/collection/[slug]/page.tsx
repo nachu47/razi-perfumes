@@ -8,6 +8,10 @@ import { parseFilters, type RawSearchParams } from '@/lib/filters';
 import { absoluteUrl, langAlternates, pick } from '@/lib/site';
 import { flatQuery } from '@/lib/query';
 
+// Reads the request (filters in the URL, the signed-in user or cookies), so it is rendered
+// for every request rather than cached.
+export const dynamic = 'force-dynamic';
+
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<RawSearchParams> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

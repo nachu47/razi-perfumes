@@ -6,6 +6,10 @@ import RetryPayment from '@/components/pages/RetryPayment';
 import { getAccessibleOrder } from '@/lib/order-access';
 import { enabledPaymentMethods } from '@/lib/payments';
 
+// Reads the request (filters in the URL, the signed-in user or cookies), so it is rendered
+// for every request rather than cached.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = { title: 'Payment', robots: { index: false } };
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ order?: string; token?: string }> };

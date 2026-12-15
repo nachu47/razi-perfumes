@@ -6,6 +6,9 @@ import CategorySection from '@/components/CategorySection';
 import { getCollections, getHeroSlides, listProducts } from '@/lib/catalog';
 import { SITE_URL } from '@/lib/site';
 
+// Cached (ISR): refreshed every 5 minutes and right after admin edits.
+export const revalidate = 300;
+
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

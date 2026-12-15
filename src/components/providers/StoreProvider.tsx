@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/client-api';
 import { convertFromKWD, formatMoney, type Rates } from '@/lib/money';
-import { getCountry, type CountryCode, type CountryInfo } from '@/lib/countries';
+import { COUNTRY_COOKIE, getCountry, type CountryCode, type CountryInfo } from '@/lib/countries';
 import type { CartDTO } from '@/lib/cart';
 
 export interface SessionUserLite {
@@ -68,23 +68,36 @@ export function useStore(): StoreContextValue {
   return ctx;
 }
 
-export default function StoreProvider({
-  children,
-  initialCountry,
-  hasCountryCookie,
-  rates,
-  user,
-}: {
-  children: ReactNode;
-  initialCountry: CountryCode;
-  hasCountryCookie: boolean;
-  rates: Rates;
-  user: SessionUserLite | null;
-}) {
+function readCookie(name: string): string | null {
+  const hit = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
+  return hit ? decodeURIComponent(hit.slice(name.length + 1)) : null;
+}
+
+/**
+ * Visitor-specific state (country, login, cart, wishlist) is loaded in the browser, so the
+ * pages themselves are the same for everyone and can be cached by the server.
+ */
+export default function StoreProvider({ children, rates }: { children: ReactNode; rates: Rates }) {
   const locale = useLocale();
   const router = useRouter();
   const t = useTranslations('toast');
-  const [country, setCountryState] = useState<CountryInfo>(getCountry(initialCountry));
+  // Pages are rendered for Kuwait; the visitor's saved country is applied right after load.
+  const [country, setCountryState] = useState<CountryInfo>(getCountry('KW'));
+  const [user, setUser] = useState<SessionUserLite | null>(null);
+  const [hasCountryCookie, setHasCountryCookie] = useState(true);
+
+  useEffect(() => {
+    const saved = readCookie(COUNTRY_COOKIE);
+    if (saved) setCountryState(getCountry(saved));
+    else setHasCountryCookie(false);
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { user?: Partial<SessionUserLite> } | null) => {
+        const u = s?.user;
+        if (u?.id) setUser({ id: u.id, name: u.name, email: u.email, role: u.role ?? 'CUSTOMER' });
+      })
+      .catch(() => {});
+  }, []);
   const [cart, setCart] = useState<CartDTO | null>(null);
   const [cartLoading, setCartLoading] = useState(true);
   const [wishlist, setWishlist] = useState<string[]>([]);

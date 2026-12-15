@@ -1,14 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { auth } from '@/auth';
-import { getRates, getVisitorCountry } from '@/lib/currency';
+import { getRates } from '@/lib/currency';
 import { getCollections } from '@/lib/catalog';
-import { COUNTRY_COOKIE } from '@/lib/countries';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
 import StoreProvider from '@/components/providers/StoreProvider';
 import Header from '@/components/Header';
@@ -18,10 +15,13 @@ import Splash, { splashBootScript } from '@/components/Splash';
 import { CartDrawer, SearchDrawer, ShopMenuDrawer } from '@/components/Drawers';
 import '../globals.css';
 
-// Every storefront page depends on the visitor's cookies (currency, login, cart), so render
-// per request. This also keeps builds from touching the database (Vercel builds without it).
-// Catalogue data is still cached via unstable_cache in src/lib/catalog.ts.
-export const dynamic = 'force-dynamic';
+// The layout is the same for every visitor: country, login, cart and wishlist load in the
+// browser (StoreProvider). That lets catalogue pages be cached (ISR) instead of rendered on
+// every request. No locales are prerendered at build time, so the build never touches the
+// database; each page is rendered on its first visit and then served from cache.
+export function generateStaticParams() {
+  return [];
+}
 
 export const viewport: Viewport = { themeColor: '#120F0D', width: 'device-width', initialScale: 1 };
 
@@ -53,17 +53,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [messages, session, rates, country, collections, cookieStore] = await Promise.all([
-    getMessages(),
-    auth(),
-    getRates(),
-    getVisitorCountry(),
-    getCollections(),
-    cookies(),
-  ]);
-  const user = session?.user?.id
-    ? { id: session.user.id, name: session.user.name, email: session.user.email, role: session.user.role }
-    : null;
+  const [messages, rates, collections] = await Promise.all([getMessages(), getRates(), getCollections()]);
 
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
@@ -74,7 +64,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <StoreProvider initialCountry={country.code} hasCountryCookie={cookieStore.has(COUNTRY_COOKIE)} rates={rates} user={user}>
+          <StoreProvider rates={rates}>
             <div style={{ background: 'var(--ivory)', minHeight: '100vh', display: 'flex', flexDirection: 'column', overflowX: 'hidden', width: '100%' }}>
               <Splash />
               <Header />

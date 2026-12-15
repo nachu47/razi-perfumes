@@ -1,0 +1,56 @@
+/* Admin list tables (class "stack-table"): label/value cards on phones.
+   Global because the labels are added at runtime by TableLabels. */
+/* Phones: each row becomes a card with "label: value" lines instead of a wide table */
+@media (max-width: 768px) {
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-table tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stack-table tr:last-child {
+    border-bottom: none;
+  }
+  .stack-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: none;
+    text-align: end;
+  }
+  .stack-table td::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mid-gray);
+    text-align: start;
+  }
+  .stack-table td[data-label='']::before {
+    display: none;
+  }
+  .stack-table [class*='rowActions'] {
+    width: 100%;
+    justify-content: flex-start;
+    padding-top: 6px;
+  }
+  .stack-table [class*='cellLink'] {
+    max-width: 60vw;
+  }
+}

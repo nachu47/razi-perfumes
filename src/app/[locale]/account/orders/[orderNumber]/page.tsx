@@ -10,6 +10,10 @@ import { serializeOrder } from '@/lib/order-dto';
 import { reviewablePurchases } from '@/lib/reviews';
 import ReviewPrompt from '@/components/ReviewPrompt';
 
+// Reads the request (filters in the URL, the signed-in user or cookies), so it is rendered
+// for every request rather than cached.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = { title: 'Order details', robots: { index: false } };
 
 export default async function AccountOrderPage({ params }: { params: Promise<{ locale: string; orderNumber: string }> }) {

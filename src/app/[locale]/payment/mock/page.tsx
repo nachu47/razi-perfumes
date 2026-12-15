@@ -6,6 +6,10 @@ import { prisma } from '@/lib/prisma';
 import { getPaymentProvider } from '@/lib/payments';
 import { formatMoney, toNum } from '@/lib/money';
 
+// Reads the request (filters in the URL, the signed-in user or cookies), so it is rendered
+// for every request rather than cached.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = { title: 'Sandbox payment', robots: { index: false } };
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | undefined>> };

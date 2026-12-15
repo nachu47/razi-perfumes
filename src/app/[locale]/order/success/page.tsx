@@ -8,6 +8,10 @@ import { serializeOrder } from '@/lib/order-dto';
 import { formatMoney } from '@/lib/money';
 import { auth } from '@/auth';
 
+// Reads the request (filters in the URL, the signed-in user or cookies), so it is rendered
+// for every request rather than cached.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = { title: 'Order', robots: { index: false } };
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ order?: string; token?: string }> };
