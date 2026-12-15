@@ -1,6 +1,6 @@
 import { ApiError, handler, ok, readJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/session';
-import { buildSchema, delegate, friendlyPrismaError, getResource, normalise, plain, revalidateFor } from '@/lib/admin/resource-server';
+import { delegate, friendlyPrismaError, getResource, normalise, parseInput, plain, revalidateFor } from '@/lib/admin/resource-server';
 
 type Ctx = { params: Promise<{ resource: string; id: string }> };
 
@@ -17,7 +17,7 @@ export const PUT = handler(async (req: Request, { params }: Ctx) => {
   await requireAdmin();
   const { resource, id } = await params;
   const def = getResource(resource);
-  const data = normalise(def, buildSchema(def, true).parse(await readJson(req)) as Record<string, unknown>);
+  const data = normalise(def, parseInput(def, true, await readJson(req)));
   const row = await delegate(def).update({ where: { [def.idField]: id }, data }).catch(friendlyPrismaError);
   revalidateFor(def);
   return ok(plain(row));

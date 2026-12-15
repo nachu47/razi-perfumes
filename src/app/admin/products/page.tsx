@@ -91,7 +91,7 @@ export default function AdminProductsPage() {
             }
           />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <thead>
               <tr>
                 <th />

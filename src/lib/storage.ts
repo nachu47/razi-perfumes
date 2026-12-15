@@ -2,8 +2,9 @@ import 'server-only';
 import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 import { v2 as cloudinary } from 'cloudinary';
-import { put } from '@vercel/blob';
+import { del, put } from '@vercel/blob';
 import { ApiError } from './api';
+import { prisma } from './prisma';
 import { randomToken } from './tokens';
 
 const ALLOWED = new Map([
@@ -71,4 +72,31 @@ export async function uploadImage(file: File, folder = 'products'): Promise<stri
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), buf);
   return `/uploads/${folder}/${name}`;
+}
+
+/** Our own Blob uploads only (never someone else's file or a pasted link). */
+const OWN_BLOB = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/razi-perfumes\//i;
+
+/**
+ * Deletes uploaded images that were abandoned in a form (uploaded, then cancelled or
+ * replaced before saving). Anything still used by a product, collection or slide is kept.
+ */
+export async function deleteUnusedUploads(urls: string[]): Promise<number> {
+  const candidates = [...new Set(urls)].filter((u) => OWN_BLOB.test(u));
+  if (!candidates.length || !process.env.BLOB_READ_WRITE_TOKEN) return 0;
+  const [slides, collections, products, orderItems] = await Promise.all([
+    prisma.heroSlide.findMany({ where: { OR: [{ imageDesktop: { in: candidates } }, { imageMobile: { in: candidates } }] }, select: { imageDesktop: true, imageMobile: true } }),
+    prisma.collection.findMany({ where: { image: { in: candidates } }, select: { image: true } }),
+    prisma.product.findMany({ where: { images: { hasSome: candidates } }, select: { images: true } }),
+    prisma.orderItem.findMany({ where: { image: { in: candidates } }, select: { image: true } }),
+  ]);
+  const used = new Set<string>([
+    ...slides.flatMap((s) => [s.imageDesktop, s.imageMobile ?? '']),
+    ...collections.map((c) => c.image ?? ''),
+    ...products.flatMap((p) => p.images),
+    ...orderItems.map((o) => o.image ?? ''),
+  ]);
+  const unused = candidates.filter((u) => !used.has(u));
+  if (unused.length) await del(unused);
+  return unused.length;
 }

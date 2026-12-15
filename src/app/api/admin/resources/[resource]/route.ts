@@ -1,6 +1,6 @@
 import { ApiError, handler, ok, readJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/session';
-import { buildSchema, delegate, friendlyPrismaError, getResource, normalise, plain, revalidateFor } from '@/lib/admin/resource-server';
+import { delegate, friendlyPrismaError, getResource, normalise, parseInput, plain, revalidateFor } from '@/lib/admin/resource-server';
 
 type Ctx = { params: Promise<{ resource: string }> };
 
@@ -20,7 +20,7 @@ export const POST = handler(async (req: Request, { params }: Ctx) => {
   await requireAdmin();
   const def = getResource((await params).resource);
   if (def.canCreate === false) throw new ApiError(405, `${def.title} cannot be created here.`);
-  const data = normalise(def, buildSchema(def, false).parse(await readJson(req)) as Record<string, unknown>);
+  const data = normalise(def, parseInput(def, false, await readJson(req)));
   const row = await delegate(def).create({ data }).catch(friendlyPrismaError);
   revalidateFor(def);
   return ok(plain(row), { status: 201 });

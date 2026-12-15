@@ -91,7 +91,7 @@ export default function AdminEnquiriesPage() {
         ) : rows.length === 0 ? (
           <EmptyState icon="chat" title={status === 'NEW' ? 'No new enquiries' : 'No enquiries here'} text="Each “Enquire on WhatsApp” click on a product page is saved here." />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <thead>
               <tr>
                 <th>When</th>

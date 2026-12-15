@@ -109,7 +109,7 @@ export default function AdminReviewsPage() {
           awaiting!.length === 0 ? (
             <EmptyState icon="check" title="Everyone has reviewed" text="Delivered purchases without a review appear here, so you can ask the customer for feedback." />
           ) : (
-            <table className={a.table}>
+            <table className={`${a.table} stack-table`}>
               <thead>
                 <tr>
                   <th>Customer</th>
@@ -162,7 +162,7 @@ export default function AdminReviewsPage() {
         ) : rows!.length === 0 ? (
           <EmptyState icon="star" title={status === 'pending' ? 'Nothing waiting for approval' : 'No reviews here'} text="Reviews from verified buyers appear here for you to approve." />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <thead>
               <tr>
                 <th>Product</th>

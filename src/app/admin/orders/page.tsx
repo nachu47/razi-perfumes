@@ -82,7 +82,7 @@ export default function AdminOrdersPage() {
         ) : data.items.length === 0 ? (
           <EmptyState icon="orders" title="No orders found" text="Try changing the filters — new orders appear here as soon as customers check out." />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <thead>
               <tr>
                 <th>Order</th>

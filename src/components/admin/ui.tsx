@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { LinkOption } from '@/lib/admin/links';
 import Link from 'next/link';
 import a from './admin.module.css';
@@ -149,7 +149,18 @@ export function ImageUploader({ onUploaded, folder = 'products', multiple = true
     if (urls.length) onUploaded(urls);
   };
   return (
-    <label className={a.uploadTile} aria-busy={busy}>
+    <label
+      className={a.uploadTile}
+      aria-busy={busy}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          ref.current?.click();
+        }
+      }}
+    >
       {!busy && <Icon name="image" size={20} />}
       <span>{busy ? 'Uploading…' : label}</span>
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple={multiple} hidden onChange={(e) => upload(e.target.files)} />
@@ -158,21 +169,130 @@ export function ImageUploader({ onUploaded, folder = 'products', multiple = true
 }
 
 /** Single image field: preview + upload + URL text input. */
-export function ImageField({ value, onChange, folder }: { value: string; onChange: (v: string) => void; folder?: string }) {
+export function ImageField({
+  value,
+  onChange,
+  folder,
+  id,
+  onUpload,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  folder?: string;
+  id?: string;
+  /** Told about every file uploaded here, so unsaved uploads can be cleaned up. */
+  onUpload?: (url: string) => void;
+}) {
   return (
     <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
       {value ? (
         <div className={a.imageTile}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="" />
+          <img src={value} alt="Selected image" />
           <button type="button" onClick={() => onChange('')} aria-label="Remove image">
             ✕
           </button>
         </div>
       ) : (
-        <ImageUploader folder={folder} multiple={false} onUploaded={(u) => onChange(u[0])} />
+        <ImageUploader
+          folder={folder}
+          multiple={false}
+          onUploaded={(u) => {
+            onUpload?.(u[0]!);
+            onChange(u[0]!);
+          }}
+        />
       )}
-      <input className={a.input} style={{ flex: 1 }} value={value} onChange={(e) => onChange(e.target.value)} placeholder="…or paste an image URL" />
+      <input id={id} className={a.input} style={{ flex: 1 }} value={value} onChange={(e) => onChange(e.target.value)} placeholder="…or paste an image URL" />
+    </div>
+  );
+}
+
+/** Deletes images that were uploaded in a form but never saved (best effort, no errors shown). */
+export function discardUploads(urls: string[]) {
+  if (!urls.length) return;
+  void fetch('/api/admin/upload', {
+    method: 'DELETE',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ urls }),
+  }).catch(() => {});
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Accessible admin dialog: Escape and a backdrop click close it, focus moves inside and
+ * stays there (Tab cycles), and returns to the opening button afterwards.
+ */
+export function Modal({
+  title,
+  onClose,
+  children,
+  maxWidth,
+  onSubmit,
+}: {
+  title: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  maxWidth?: number;
+  onSubmit?: (e: FormEvent) => void;
+}) {
+  const ref = useRef<HTMLDivElement & HTMLFormElement>(null);
+  const titleId = useId();
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const box = ref.current;
+    const first = box?.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]), textarea, select, ' + FOCUSABLE);
+    (first ?? box)?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeRef.current();
+      } else if (e.key === 'Tab' && box) {
+        const items = Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (!items.length) return;
+        const head = items[0]!;
+        const tail = items[items.length - 1]!;
+        if (e.shiftKey && (document.activeElement === head || !box.contains(document.activeElement))) {
+          e.preventDefault();
+          tail.focus();
+        } else if (!e.shiftKey && (document.activeElement === tail || !box.contains(document.activeElement))) {
+          e.preventDefault();
+          head.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      opener?.focus?.();
+    };
+  }, []);
+
+  const Box = onSubmit ? 'form' : 'div';
+  return (
+    <div className={a.modalBackdrop} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <Box
+        ref={ref}
+        className={a.modal}
+        style={maxWidth ? { maxWidth } : undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onSubmit={onSubmit}
+      >
+        <h2 className={a.modalTitle} id={titleId}>
+          {title}
+        </h2>
+        {children}
+      </Box>
     </div>
   );
 }

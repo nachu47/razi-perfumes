@@ -44,7 +44,7 @@ export default function AdminCustomersPage() {
         ) : rows.length === 0 ? (
           <EmptyState icon="users" title={q ? 'No customers match' : 'No customers yet'} text={q ? 'Try a different name, email or phone.' : 'Customers appear here when they create an account.'} />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <thead>
               <tr>
                 <th>Customer</th>

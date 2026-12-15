@@ -71,7 +71,7 @@ export default function AdminMessagesPage() {
         ) : rows.length === 0 ? (
           <EmptyState icon="mail" title={filter ? 'No unread messages' : 'Inbox is empty'} text="Messages from the Contact Us form arrive here." />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <tbody>
               {rows.map((m) => (
                 <Fragment key={m.id}>

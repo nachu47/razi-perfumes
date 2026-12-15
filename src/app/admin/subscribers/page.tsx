@@ -53,7 +53,7 @@ export default function AdminSubscribersPage() {
         ) : shown.length === 0 ? (
           <EmptyState icon="send" title={q ? 'No matching subscribers' : 'No subscribers yet'} text="People who sign up in the footer newsletter form appear here." />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <thead>
               <tr>
                 <th>Email</th>

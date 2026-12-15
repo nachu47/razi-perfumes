@@ -80,6 +80,23 @@ export function buildSchema(def: ResourceDef, editing: boolean) {
   return z.object(shape);
 }
 
+/**
+ * Validates an admin form body and turns the first problem into a plain-English message
+ * ("Image (desktop) is required" instead of "Invalid input: expected string, received undefined").
+ */
+export function parseInput(def: ResourceDef, editing: boolean, body: unknown): Record<string, unknown> {
+  const r = buildSchema(def, editing).safeParse(body);
+  if (r.success) return r.data as Record<string, unknown>;
+  const issue = r.error.issues[0];
+  const name = String(issue?.path[0] ?? '');
+  const f = def.fields.find((x) => x.name === name);
+  const raw = body && typeof body === 'object' ? (body as Record<string, unknown>)[name] : undefined;
+  let message = issue?.message || 'Invalid input';
+  if (f && (raw === undefined || raw === null || raw === '')) message = `${f.label} is required`;
+  else if (f && !message.startsWith(f.label)) message = `${f.label}: ${message}`;
+  throw new ApiError(400, message, r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
+}
+
 /** Post-validation normalisation per resource. */
 export function normalise(def: ResourceDef, data: Record<string, unknown>) {
   // Arabic is optional everywhere: an empty xxxAr field takes its xxxEn value, so

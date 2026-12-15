@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import AdminShell from '@/components/admin/AdminShell';
+import TableLabels from '@/components/admin/TableLabels';
 import '../globals.css';
 
 export const metadata: Metadata = { title: { default: 'Admin', template: '%s · Razi Admin' }, robots: { index: false, follow: false } };
@@ -27,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <AdminShell user={{ name: session.user.name, email: session.user.email }} counts={{ messages, reviews, enquiries }}>
           {children}
         </AdminShell>
+        <TableLabels selector="table.stack-table" />
       </body>
     </html>
   );

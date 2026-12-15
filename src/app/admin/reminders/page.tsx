@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import a from '@/components/admin/admin.module.css';
-import { PageHeader, SearchInput, Tabs, useAdminApi } from '@/components/admin/ui';
+import { Modal, PageHeader, SearchInput, Tabs, useAdminApi } from '@/components/admin/ui';
 import { Avatar, EmptyState, Loading } from '@/components/admin/blocks';
 import { Icon } from '@/components/admin/icons';
 import { useAdminToast } from '@/components/admin/AdminShell';
@@ -162,7 +162,7 @@ export default function AdminRemindersPage() {
             text={isCart ? 'When a signed-in customer leaves products in their cart, they appear here.' : 'When a signed-in customer saves a product to their wishlist, they appear here.'}
           />
         ) : (
-          <table className={a.table}>
+          <table className={`${a.table} stack-table`}>
             <thead>
               <tr>
                 <th>Customer</th>
@@ -250,11 +250,11 @@ export default function AdminRemindersPage() {
       </div>
 
       {compose && (
-        <div className={a.modalBackdrop} onClick={(e) => e.target === e.currentTarget && setCompose(null)}>
-          <div className={a.modal} style={{ maxWidth: 600 }}>
-            <h2 className={a.modalTitle}>
-              {compose.channel === 'WHATSAPP' ? 'WhatsApp' : 'Email'} reminder to {compose.row.user.name || compose.row.user.email}
-            </h2>
+        <Modal
+          maxWidth={600}
+          onClose={() => setCompose(null)}
+          title={`${compose.channel === 'WHATSAPP' ? 'WhatsApp' : 'Email'} reminder to ${compose.row.user.name || compose.row.user.email}`}
+        >
             <div className={a.person} style={{ marginBottom: 16 }}>
               <Avatar name={compose.row.user.name || compose.row.user.email} />
               <div>
@@ -279,14 +279,11 @@ export default function AdminRemindersPage() {
                 {sending ? 'Sending…' : compose.channel === 'WHATSAPP' ? 'Open WhatsApp' : 'Send email'}
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
 
       {showTemplates && (
-        <div className={a.modalBackdrop} onClick={(e) => e.target === e.currentTarget && setShowTemplates(false)}>
-          <div className={a.modal} style={{ maxWidth: 680 }}>
-            <h2 className={a.modalTitle}>Message templates</h2>
+        <Modal maxWidth={680} onClose={() => setShowTemplates(false)} title="Message templates">
             {!templates ? (
               <Loading />
             ) : (
@@ -312,8 +309,7 @@ export default function AdminRemindersPage() {
                 </div>
               </>
             )}
-          </div>
-        </div>
+        </Modal>
       )}
     </>
   );
