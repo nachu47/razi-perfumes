@@ -1,26 +1,40 @@
 ﻿'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { getImageProps } from 'next/image';
 import { Link } from '@/i18n/navigation';
 import styles from './HeroSlider.module.css';
 import type { HeroSlideDTO } from '@/lib/catalog';
 import { pick } from '@/lib/site';
+
+// Hosts allowed in next.config images.remotePatterns; anything else (a pasted URL) is shown as-is.
+const OPTIMISABLE = /^(\/(?!\/)|https:\/\/(kw\.gissah\.com|res\.cloudinary\.com|[a-z0-9-]+\.public\.blob\.vercel-storage\.com|lh3\.googleusercontent\.com)\/)/i;
+
+/**
+ * Optimised, responsive slide image (next/image), with the mobile crop served below 768 px.
+ * The first slide is fetched with high priority because it is the page's largest paint.
+ */
+function SlideImage({ slide, first, alt }: { slide: HeroSlideDTO; first: boolean; alt: string }) {
+  const common = { alt, fill: true, sizes: '100vw', quality: 75 } as const;
+  const props = (src: string) => getImageProps({ ...common, src, unoptimized: !OPTIMISABLE.test(src) }).props;
+  const { srcSet: desktopSet, ...img } = props(slide.imageDesktop);
+  const mobileSet = slide.imageMobile ? props(slide.imageMobile).srcSet ?? slide.imageMobile : null;
+  return (
+    <picture>
+      {mobileSet && <source media="(max-width: 768px)" srcSet={mobileSet} sizes="100vw" />}
+      {desktopSet && <source srcSet={desktopSet} sizes="100vw" />}
+      {/* eslint-disable-next-line jsx-a11y/alt-text */}
+      <img {...img} className={styles.slideImg} loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} />
+    </picture>
+  );
+}
 
 export default function HeroSlider({ slides }: { slides: HeroSlideDTO[] }) {
   const t = useTranslations();
   const locale = useLocale();
   const [current, setCurrent] = useState(0);
   const [animating, setAnimating] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)');
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
 
   const goTo = (idx: number) => {
     if (animating || idx === current) return;
@@ -55,8 +69,8 @@ export default function HeroSlider({ slides }: { slides: HeroSlideDTO[] }) {
         <div
           key={s.id}
           className={`${styles.slideBg} ${idx === current ? styles.active : ''} ${animating && idx === current ? styles.animating : ''}`}
-          style={{ backgroundImage: `url(${isMobile && s.imageMobile ? s.imageMobile : s.imageDesktop})` }}
         >
+          <SlideImage slide={s} first={idx === 0} alt={pick(locale, s.titleEn, s.titleAr) || t('home.heroFallbackTitle')} />
           <div className={styles.overlay} />
         </div>
       ))}
