@@ -15,7 +15,7 @@ const collections = [
   { slug: 'perfume-oil', nameEn: 'Perfume Oil', nameAr: 'زيوت عطرية', image: `${IMG}/product.public.category/14/image_1920/1024x0?unique=fdb1ef3`, descriptionEn: 'Concentrated perfume oils, alcohol-free.', descriptionAr: 'زيوت عطرية مركزة خالية من الكحول.' },
   { slug: 'home-fragrance', nameEn: 'Home Fragrance', nameAr: 'معطرات المنزل', image: `${IMG}/product.public.category/53/image_1920/1024x0?unique=21288ce`, descriptionEn: 'Fill your home with luxury.', descriptionAr: 'املأ منزلك بالفخامة.' },
   { slug: 'buhur', nameEn: 'Buhur', nameAr: 'بخور', image: `${IMG}/product.public.category/14/image_1920/1024x0?unique=fdb1ef3`, descriptionEn: 'Traditional luxury incense.', descriptionAr: 'بخور فاخر تقليدي.' },
-  { slug: 'gift-sets', nameEn: 'Gift Set', nameAr: 'أطقم الهدايا', image: `${IMG}/product.public.category/18/image_1920/1024x0?unique=1ab1e03`, descriptionEn: 'Curated gift collections.', descriptionAr: 'مجموعات هدايا منسقة بعناية.' },
+  { slug: 'gift-sets', nameEn: 'Gift Sets', nameAr: 'أطقم الهدايا', image: `${IMG}/product.public.category/18/image_1920/1024x0?unique=1ab1e03`, descriptionEn: 'Curated gift collections.', descriptionAr: 'مجموعات هدايا منسقة بعناية.' },
   { slug: 'offers', nameEn: 'Offers', nameAr: 'العروض', image: `${IMG}/product.public.category/52/image_1920/1024x0?unique=1e629ba`, descriptionEn: 'Limited-time special offers.', descriptionAr: 'عروض خاصة لفترة محدودة.' },
 ];
 
@@ -38,7 +38,7 @@ const products: SeedProduct[] = [
     notes: ['Saffron, Bergamot, Pink Pepper', 'Rose, Jasmine, Leather', 'Agarwood (Oud), Amber, Patchouli, Musk'],
     notesAr: ['زعفران، برغموت، فلفل وردي', 'ورد، ياسمين، جلد', 'عود، عنبر، باتشولي، مسك'],
     ingredientsEn: 'Alcohol Denat., Fragrance (Parfum), Water (Aqua), Limonene, Linalool, Coumarin, Citronellol, Geraniol.',
-    variants: [{ label: '200 Ml', sizeMl: 200, price: '23.000' }],
+    variants: [{ label: '200 ml', sizeMl: 200, price: '23.000' }],
   },
   {
     slug: 'hudson-amora', nameEn: 'Hudson Amora', nameAr: 'هدسون أمورا', collection: 'signature', gender: 'FEMALE', isRecommended: true,
@@ -49,7 +49,7 @@ const products: SeedProduct[] = [
     notes: ['Turkish Rose, Pear, Red Fruit', 'Amberwood, Vanilla Blossom, Patchouli', 'White Musk, Cashmeran, Cedarwood'],
     notesAr: ['ورد تركي، كمثرى، فواكه حمراء', 'خشب العنبر، زهر الفانيليا، باتشولي', 'مسك أبيض، كشميران، خشب الأرز'],
     ingredientsEn: 'Alcohol Denat., Parfum, Aqua, Benzyl Salicylate, Alpha-Isomethyl Ionone, Hydroxycitronellal.',
-    variants: [{ label: '200 Ml', sizeMl: 200, price: '23.000' }],
+    variants: [{ label: '200 ml', sizeMl: 200, price: '23.000' }],
   },
   {
     slug: 'hudson-valley', nameEn: 'Hudson Valley', nameAr: 'هدسون فالي', collection: 'signature', gender: 'UNISEX', isRecommended: true,
@@ -60,7 +60,7 @@ const products: SeedProduct[] = [
     notes: ['Blackcurrant, Pear, Mandarin', 'Rose, Jasmine, Amber', 'Sandalwood, Vanilla, Musk'],
     notesAr: ['كشمش أسود، كمثرى، يوسفي', 'ورد، ياسمين، عنبر', 'خشب الصندل، فانيليا، مسك'],
     ingredientsEn: 'Alcohol Denat., Fragrance, Aqua, Linalool, Benzyl Benzoate, Farnesol.',
-    variants: [{ label: '200 Ml', sizeMl: 200, price: '23.000' }],
+    variants: [{ label: '200 ml', sizeMl: 200, price: '23.000' }],
   },
   {
     slug: 'helen-legacy', nameEn: 'Helen Legacy', nameAr: 'هيلين ليجاسي', collection: 'signature', gender: 'MALE', isRecommended: true,
@@ -71,7 +71,7 @@ const products: SeedProduct[] = [
     notes: ['Lavender, Cardamom, Mint', 'Cinnamon, Cumin, Iris', 'Vanilla, Tonka Bean, Sandalwood'],
     notesAr: ['لافندر، هيل، نعناع', 'قرفة، كمون، سوسن', 'فانيليا، حبوب التونكا، خشب الصندل'],
     ingredientsEn: 'Alcohol Denat., Fragrance, Aqua, Citral, Eugenol, Limonene.',
-    variants: [{ label: '200 Ml', sizeMl: 200, price: '23.000' }],
+    variants: [{ label: '200 ml', sizeMl: 200, price: '23.000' }],
   },
   // ── Luxury Line (homepage "Luxury Line" = isFeatured)
   {
@@ -83,7 +83,7 @@ const products: SeedProduct[] = [
     notes: ['Osmanthus, Apricot, Bergamot', 'Jasmine, Orange Blossom', 'Suede, Cedarwood, Musk'],
     notesAr: ['أوسمانثوس، مشمش، برغموت', 'ياسمين، زهر البرتقال', 'شامواه، خشب الأرز، مسك'],
     ingredientsEn: 'Alcohol Denat., Parfum, Aqua, Linalool, Limonene.',
-    variants: [{ label: '200 Ml', sizeMl: 200, price: '23.000' }],
+    variants: [{ label: '200 ml', sizeMl: 200, price: '23.000' }],
   },
   {
     slug: 'capri', nameEn: 'Capri', nameAr: 'كابري', collection: 'signature', gender: 'UNISEX', isFeatured: true,
@@ -94,7 +94,7 @@ const products: SeedProduct[] = [
     notes: ['Lemon, Sea Salt, Bergamot', 'Fig Leaf, Neroli', 'Sandalwood, White Musk'],
     notesAr: ['ليمون، ملح البحر، برغموت', 'ورق التين، نيرولي', 'خشب الصندل، مسك أبيض'],
     ingredientsEn: 'Alcohol Denat., Parfum, Aqua, Citral, Limonene.',
-    variants: [{ label: '200 Ml', sizeMl: 200, price: '23.000' }],
+    variants: [{ label: '200 ml', sizeMl: 200, price: '23.000' }],
   },
   {
     slug: 'calabria-eau-de-parfum', nameEn: 'Calabria Eau de Parfum', nameAr: 'كالابريا أو دو بارفان', collection: 'signature', gender: 'MALE', isFeatured: true,
@@ -105,7 +105,7 @@ const products: SeedProduct[] = [
     notes: ['Calabrian Bergamot, Grapefruit', 'Lavender, Geranium, Black Pepper', 'Vetiver, Ambroxan, Cedar'],
     notesAr: ['برغموت كالابريا، جريب فروت', 'لافندر، إبرة الراعي، فلفل أسود', 'نجيل الهند، أمبروكسان، أرز'],
     ingredientsEn: 'Alcohol Denat., Parfum, Aqua, Linalool, Coumarin.',
-    variants: [{ label: '200 Ml', sizeMl: 200, price: '23.000' }],
+    variants: [{ label: '200 ml', sizeMl: 200, price: '23.000' }],
   },
   {
     slug: 'imperial-oud', nameEn: 'Imperial Oud', nameAr: 'إمبريال عود', collection: 'signature', gender: 'UNISEX', isFeatured: true,
@@ -116,7 +116,7 @@ const products: SeedProduct[] = [
     notes: ['Saffron, Incense, Labdanum', 'Damask Rose, Patchouli, Leather', 'Cambodian Oud, Sandalwood, Amberwood'],
     notesAr: ['زعفران، بخور، لادن', 'ورد دمشقي، باتشولي، جلد', 'عود كمبودي، خشب الصندل، خشب العنبر'],
     ingredientsEn: 'Alcohol Denat., Parfum, Aqua, Citronellol, Limonene.',
-    variants: [{ label: '100 Ml', sizeMl: 100, price: '32.000' }],
+    variants: [{ label: '100 ml', sizeMl: 100, price: '32.000' }],
   },
   // ── Inspired (multi-size)
   {

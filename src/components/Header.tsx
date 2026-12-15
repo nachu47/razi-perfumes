@@ -10,6 +10,7 @@ import { useStore } from './providers/StoreProvider';
 
 export default function Header() {
   const t = useTranslations('common');
+  const ta = useTranslations('a11y');
   const { cartCount, wishlist, setCartOpen, setSearchOpen, setMenuOpen, setCountryModalOpen, user } = useStore();
   const [scrolled, setScrolled] = useState(false);
   // Transparent header only works over the homepage hero image; every other page
@@ -28,7 +29,7 @@ export default function Header() {
       <div className={styles.inner}>
         {/* Left: Shop Trigger */}
         <div className={styles.left}>
-          <button className={styles.shopBtn} aria-label="Shop menu" onClick={() => setMenuOpen(true)}>
+          <button className={styles.shopBtn} aria-label={ta('shopMenu')} onClick={() => setMenuOpen(true)}>
             <svg className={styles.menuIcon} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <line x1="4" y1="6" x2="20" y2="6" />
               <line x1="4" y1="12" x2="15" y2="12" />
@@ -40,7 +41,7 @@ export default function Header() {
 
         {/* Center: Logo */}
         <div className={styles.center}>
-          <Link href="/" className={styles.logo} aria-label="Razi Perfumes Home">
+          <Link href="/" className={styles.logo} aria-label={ta('home')}>
             <Image src={logoWhite} alt="Razi Perfumes" className={styles.logoImg} priority />
           </Link>
         </div>
@@ -54,7 +55,7 @@ export default function Header() {
             </svg>
           </button>
 
-          <button className={`${styles.iconBtn} ${styles.hideOnMobile}`} onClick={() => setCountryModalOpen(true)} aria-label="Select country and language">
+          <button className={`${styles.iconBtn} ${styles.hideOnMobile}`} onClick={() => setCountryModalOpen(true)} aria-label={ta('selectCountry')}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10" />
               <line x1="2" y1="12" x2="22" y2="12" />

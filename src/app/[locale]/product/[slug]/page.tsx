@@ -6,7 +6,7 @@ import ProductCarousel from '@/components/ProductCarousel';
 import { getProductBySlug, listProducts } from '@/lib/catalog';
 import { getRates, getVisitorCountry } from '@/lib/currency';
 import { convertFromKWD } from '@/lib/money';
-import { absoluteUrl, pick } from '@/lib/site';
+import { absoluteUrl, langAlternates, pick } from '@/lib/site';
 import { getStoreSettings, whatsappActive } from '@/lib/settings';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -14,14 +14,14 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const p = await getProductBySlug(slug);
-  if (!p) return {};
+  if (!p) return { title: (await getTranslations({ locale, namespace: 'notFound' }))('pageTitle') };
   const name = pick(locale, p.nameEn, p.nameAr);
   const description = (pick(locale, p.descriptionEn, p.descriptionAr) ?? '').slice(0, 160);
   const path = `/product/${slug}`;
   return {
     title: name,
     description,
-    alternates: { canonical: absoluteUrl(path, locale), languages: { en: absoluteUrl(path, 'en'), ar: absoluteUrl(path, 'ar') } },
+    alternates: { canonical: absoluteUrl(path, locale), languages: langAlternates(path) },
     openGraph: { type: 'website', title: name, description, url: absoluteUrl(path, locale), images: p.images.map((url) => ({ url, alt: name })) },
     twitter: { card: 'summary_large_image', title: name, description, images: p.images.slice(0, 1) },
   };

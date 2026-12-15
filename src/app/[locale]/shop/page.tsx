@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import ProductListing from '@/components/ProductListing';
 import { getRates, getVisitorCountry } from '@/lib/currency';
 import { parseFilters, type RawSearchParams } from '@/lib/filters';
-import { absoluteUrl } from '@/lib/site';
+import { absoluteUrl, langAlternates } from '@/lib/site';
 import { flatQuery } from '@/lib/query';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<RawSearchParams> };
@@ -16,7 +16,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const title = sp.featured ? tf('luxuryLine') : t('shopTitle');
   return {
     title,
-    alternates: { canonical: absoluteUrl('/shop', locale), languages: { en: absoluteUrl('/shop', 'en'), ar: absoluteUrl('/shop', 'ar') } },
+    alternates: { canonical: absoluteUrl('/shop', locale), languages: langAlternates('/shop') },
     openGraph: { title, url: absoluteUrl('/shop', locale) },
   };
 }

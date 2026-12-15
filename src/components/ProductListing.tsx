@@ -39,7 +39,7 @@ export default async function ProductListing({
 
   return (
     <div className={styles.container}>
-      <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
+      <nav className={styles.breadcrumbs} aria-label={t('a11y.breadcrumb')}>
         <Link href="/" className={styles.breadcrumbLink}>
           {t('common.home')}
         </Link>
@@ -77,7 +77,7 @@ export default async function ProductListing({
       )}
 
       {result.pageCount > 1 && (
-        <nav className={styles.pagination} aria-label="Pagination">
+        <nav className={styles.pagination} aria-label={t('a11y.pagination')}>
           {result.page > 1 ? (
             <Link href={pageHref(result.page - 1)} className={styles.pageBtn} rel="prev">
               {t('filters.prev')}

@@ -48,7 +48,7 @@ const blank: ProductState = {
   notesTop: '', notesHeart: '', notesBase: '', notesTopAr: '', notesHeartAr: '', notesBaseAr: '',
   ingredientsEn: '', ingredientsAr: '', noteTags: [], gender: 'UNISEX', collectionId: '', images: [],
   isFeatured: false, isRecommended: false, isActive: true,
-  variants: [{ label: '100 Ml', sizeMl: 100, sku: '', priceKWD: '', compareAtPriceKWD: '', stock: 0 }],
+  variants: [{ label: '100 ml', sizeMl: 100, sku: '', priceKWD: '', compareAtPriceKWD: '', stock: 0 }],
 };
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -240,7 +240,7 @@ export default function ProductForm({ id }: { id?: string }) {
             <tbody>
               {p.variants.map((v, i) => (
                 <tr key={v.id ?? `new-${i}`}>
-                  <td><input className={a.input} required value={v.label} onChange={(e) => setVariant(i, { label: e.target.value })} placeholder="200 Ml" style={{ width: 110 }} /></td>
+                  <td><input className={a.input} required value={v.label} onChange={(e) => setVariant(i, { label: e.target.value })} placeholder="200 ml" style={{ width: 110 }} /></td>
                   <td><input className={a.input} type="number" min={0} value={v.sizeMl ?? ''} onChange={(e) => setVariant(i, { sizeMl: e.target.value === '' ? '' : Number(e.target.value) })} style={{ width: 80 }} /></td>
                   <td><input className={a.input} value={v.sku} onChange={(e) => setVariant(i, { sku: e.target.value })} placeholder="auto" style={{ width: 170 }} /></td>
                   <td><input className={a.input} type="number" step="0.001" min={0} required value={v.priceKWD} onChange={(e) => setVariant(i, { priceKWD: e.target.value === '' ? '' : Number(e.target.value) })} style={{ width: 100 }} /></td>

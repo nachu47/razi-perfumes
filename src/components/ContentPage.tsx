@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import s from '@/styles/page.module.css';
 import { getPage } from '@/lib/catalog';
-import { absoluteUrl, pick } from '@/lib/site';
+import { absoluteUrl, pick, langAlternates } from '@/lib/site';
 
 /**
  * Renders admin-editable page content. Format (kept simple for non-technical editors):
@@ -47,7 +47,7 @@ export async function contentMetadata(slug: string, locale: string): Promise<Met
   return {
     title,
     description,
-    alternates: { canonical: absoluteUrl(`/${slug}`, locale), languages: { en: absoluteUrl(`/${slug}`, 'en'), ar: absoluteUrl(`/${slug}`, 'ar') } },
+    alternates: { canonical: absoluteUrl(`/${slug}`, locale), languages: langAlternates(`/${slug}`) },
   };
 }
 

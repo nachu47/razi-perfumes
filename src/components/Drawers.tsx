@@ -146,13 +146,14 @@ export function SearchDrawer() {
 
 /* ───────────────────────── Cart drawer ───────────────────────── */
 export function QtyStepper({ value, onChange, max = 20 }: { value: number; onChange: (v: number) => void; max?: number }) {
+  const ta = useTranslations('a11y');
   return (
     <div className={d.qty}>
-      <button onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Decrease quantity">
+      <button onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={ta('decreaseQty')}>
         -
       </button>
       <span aria-live="polite">{value}</span>
-      <button onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Increase quantity">
+      <button onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={ta('increaseQty')}>
         +
       </button>
     </div>

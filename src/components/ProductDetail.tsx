@@ -76,7 +76,7 @@ export default function ProductDetail({ product, whatsappEnabled = false }: { pr
 
   return (
     <div className={styles.container}>
-      <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
+      <nav className={styles.breadcrumbs} aria-label={t('a11y.breadcrumb')}>
         <Link href="/" className={styles.breadcrumbLink}>
           {t('common.home')}
         </Link>
@@ -103,7 +103,7 @@ export default function ProductDetail({ product, whatsappEnabled = false }: { pr
           {images.length > 1 && (
             <div className={styles.thumbs}>
               {images.map((src, i) => (
-                <button key={src + i} className={`${styles.thumb} ${i === activeImage ? styles.thumbActive : ''}`} onClick={() => setActiveImage(i)} aria-label={`Image ${i + 1}`}>
+                <button key={src + i} className={`${styles.thumb} ${i === activeImage ? styles.thumbActive : ''}`} onClick={() => setActiveImage(i)} aria-label={t('a11y.image', { n: i + 1 })}>
                   <Image src={src} alt="" width={72} height={84} />
                 </button>
               ))}
@@ -180,13 +180,13 @@ export default function ProductDetail({ product, whatsappEnabled = false }: { pr
             <div className={styles.qtyLabel}>{t('common.quantity')}</div>
             <div className={styles.qtyRow}>
               <div className={styles.qtySelector}>
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className={styles.qtyBtn} aria-label="Decrease quantity">
+                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className={styles.qtyBtn} aria-label={t('a11y.decreaseQty')}>
                   -
                 </button>
                 <span className={styles.qtyValue} aria-live="polite">
                   {qty}
                 </span>
-                <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className={styles.qtyBtn} aria-label="Increase quantity" disabled={qty >= maxQty}>
+                <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className={styles.qtyBtn} aria-label={t('a11y.increaseQty')} disabled={qty >= maxQty}>
                   +
                 </button>
               </div>

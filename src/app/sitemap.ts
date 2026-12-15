@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
-import { absoluteUrl } from '@/lib/site';
+import { absoluteUrl, langAlternates } from '@/lib/site';
 
 // Rendered on request (not at build time), so a deploy never needs database access to build.
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: absoluteUrl(path, 'en'),
     lastModified,
     priority,
-    alternates: { languages: { en: absoluteUrl(path, 'en'), ar: absoluteUrl(path, 'ar') } },
+    alternates: { languages: langAlternates(path) },
   });
 
   const staticEntries = [

@@ -413,8 +413,12 @@
   },
   "notFound": {
     "title": "PAGE NOT FOUND",
+    "pageTitle": "Page not found",
     "text": "The page you are looking for has drifted away like a fading scent.",
-    "cta": "RETURN HOME"
+    "cta": "RETURN HOME",
+    "shop": "BROWSE THE SHOP",
+    "searchLabel": "Search for a fragrance",
+    "searchPlaceholder": "Search perfumes…"
   },
   "review": {
     "title": "Rate your purchase",
@@ -433,5 +437,15 @@
     "leave": "Leave a review",
     "allDone": "You have reviewed all your purchases — thank you!",
     "yours": "Your review"
+  },
+  "a11y": {
+    "shopMenu": "Shop menu",
+    "home": "Razi Perfumes home",
+    "selectCountry": "Select country and language",
+    "breadcrumb": "Breadcrumb",
+    "pagination": "Pagination",
+    "decreaseQty": "Decrease quantity",
+    "increaseQty": "Increase quantity",
+    "image": "Image {n}"
   }
 }

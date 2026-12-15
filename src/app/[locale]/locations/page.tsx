@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import s from '@/styles/page.module.css';
 import { getLocations } from '@/lib/catalog';
-import { absoluteUrl, pick } from '@/lib/site';
+import { absoluteUrl, pick, langAlternates } from '@/lib/site';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'meta' });
   return {
     title: t('locationsTitle'),
-    alternates: { canonical: absoluteUrl('/locations', locale), languages: { en: absoluteUrl('/locations', 'en'), ar: absoluteUrl('/locations', 'ar') } },
+    alternates: { canonical: absoluteUrl('/locations', locale), languages: langAlternates('/locations') },
   };
 }
 
